@@ -43,6 +43,9 @@ export interface MuseumHandle {
   // Where the visitor's head is and which way it faces, for the sound:
   // [x, y, z, forwardX, forwardY, forwardZ]
   ear(): [number, number, number, number, number, number];
+  // True when the touch that is ending was spent looking around, so it
+  // should not also count as a swipe to the next stop
+  looked(): boolean;
   dispose(): void;
 }
 
@@ -1391,6 +1394,14 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   let downAt: { x: number; y: number } | null = null;
+  // Looking around: a drag on the scene turns the view away from where
+  // the stop points it, the scene following the hand. It stays turned
+  // until the visitor walks on, then eases back (see tick). A touch has to
+  // set off sideways to count, because up and down is how a phone walks.
+  let lookYaw = 0, lookPitch = 0;
+  let drag: { id: number; x: number; y: number; on: boolean | null; touch: boolean } | null = null;
+  let lookedTouch = false;
+  const LOOK_START = 8, LOOK_PITCH = 1.25, LOOK_SWEEP = THREE.MathUtils.degToRad(150);
 
   const hit = (e: PointerEvent) => {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -1400,10 +1411,44 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     return h && h.distance < 12 ? (h.object.userData as { slug?: string; action?: string; about?: AboutId }) : null;
   };
   const onMove = (e: PointerEvent) => {
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (drag.on === null && Math.hypot(dx, dy) > LOOK_START) {
+        drag.on = !drag.touch || Math.abs(dx) > Math.abs(dy);
+        if (drag.on) {
+          drag.x = e.clientX;
+          drag.y = e.clientY;
+          if (drag.touch) lookedTouch = true;
+          else renderer.domElement.style.cursor = 'grabbing';
+        }
+        return;
+      }
+      if (drag.on) {
+        // a drag across the whole screen turns the visitor most of the way
+        // round, on a phone as on a desktop
+        const perPx = LOOK_SWEEP / window.innerWidth;
+        lookYaw += dx * perPx;
+        const base = camPitch;
+        lookPitch = Math.min(LOOK_PITCH - base, Math.max(-LOOK_PITCH - base, lookPitch + dy * perPx));
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+        return;
+      }
+    }
     pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
-    if (e.pointerType === 'mouse') renderer.domElement.style.cursor = hit(e) ? 'pointer' : 'default';
+    if (e.pointerType === 'mouse') renderer.domElement.style.cursor = hit(e) ? 'pointer' : 'grab';
   };
-  const onDown = (e: PointerEvent) => { downAt = { x: e.clientX, y: e.clientY }; };
+  const onDown = (e: PointerEvent) => {
+    downAt = { x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    lookedTouch = false;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: null, touch: e.pointerType !== 'mouse' };
+  };
+  const onLift = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.on && !drag.touch) renderer.domElement.style.cursor = 'grab';
+    drag = null;
+  };
   const onUp = (e: PointerEvent) => {
     if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8) return;
     const target = hit(e);
@@ -1414,6 +1459,11 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   window.addEventListener('pointermove', onMove);
   renderer.domElement.addEventListener('pointerdown', onDown);
   renderer.domElement.addEventListener('pointerup', onUp);
+  window.addEventListener('pointerup', onLift);
+  // the page walks by swipes it reads itself, so the browser has no pan of
+  // its own to start here: without this it would cancel a sideways drag
+  renderer.domElement.style.touchAction = 'pinch-zoom';
+  window.addEventListener('pointercancel', onLift);
 
   // Post-processing on desktop; phones render straight to the screen
   const post = mobile ? null : createPost(renderer, scene, camera, (o) => o === sky);
@@ -1553,7 +1603,17 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     camera.position.copy(camPos);
     setBelow(camPos.y);
     lightPool?.();
-    let yaw = camYaw, pitch = camPitch;
+    // Walking on lets go of wherever the visitor had turned to look
+    if (!drag?.on && (lookYaw || lookPitch)) {
+      if (blink) lookYaw = lookPitch = 0;
+      else if (Math.abs(want - walked) > 0.04) {
+        const keep = Math.exp(-dt * 3.5);
+        lookYaw = wrap(lookYaw) * keep;
+        lookPitch *= keep;
+        if (Math.abs(lookYaw) + Math.abs(lookPitch) < 0.001) lookYaw = lookPitch = 0;
+      }
+    }
+    let yaw = camYaw + lookYaw, pitch = camPitch + lookPitch;
     // Tall, narrow screens see more above and below: aim a little lower so
     // the art sits in the open middle of the screen, above the caption
     if (!reduceMotion && !mobile) {
@@ -1664,6 +1724,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       scene, wallT: WALL_T, sun: SUN_DIR.toArray(),
       hold: (at: number | null) => { held = at; },
       cam: () => camera.position.toArray(),
+      dir: () => camera.getWorldDirection(new THREE.Vector3()).toArray(),
       walk: () => ({ pts: walkPts.map((p) => p.toArray()), len: walkLen, stops: stopLen, ids: stations.map((st) => st.id) }),
       spaces: { lobby: LOBBY, gallery: GALLERY, salon: roomBounds(0), ...Object.fromEntries(ROOM_SLUGS.map((slug, i) => [slug, roomBounds(i)])) },
     };
@@ -1687,10 +1748,13 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       camera.getWorldDirection(earDir);
       return [camera.position.x, camera.position.y, camera.position.z, earDir.x, earDir.y, earDir.z];
     },
+    looked: () => lookedTouch,
     dispose() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onLift);
+      window.removeEventListener('pointercancel', onLift);
       for (const v of videoScreens) { v.video.pause(); v.video.removeAttribute('src'); v.video.load(); }
       for (const p of posters) p.tex?.dispose();
       for (const m of roomModels) { m.want = false; if (m.root) freeModel(m.root); m.root = null; }

@@ -421,8 +421,8 @@ export function buildStations(projects: MuseumProject[], tours: Record<string, P
     { id: 'gallery', group: 'Gallery', label: 'The Gallery', sub: 'Prints from the mood board, under a glass roof', pos: [0, EYE, -11.5], look: [0, 3.1, -32] },
   ];
   stations.push(
-    { id: 'prints-left', group: 'Gallery', label: 'Prints', sub: 'Hoody and Surfing Evolution', ...bayView(-1, (piece('hoody').z + piece('surfing').z) / 2, 1.95) },
-    { id: 'prints-right', group: 'Gallery', label: 'Prints', sub: 'Chandelier and Beached Hoop', ...bayView(1, (piece('chandelier').z + piece('beached').z) / 2, 1.95) },
+    { id: 'prints-right', group: 'Gallery', label: 'Prints', sub: 'Love and Frame Hoop', ...bayView(1, (piece('love').z + piece('framehoop').z) / 2, 1.95) },
+    { id: 'prints-left', group: 'Gallery', label: 'Prints', sub: 'Vibe and Hang 11', ...bayView(-1, (piece('vibe').z + piece('hang11').z) / 2, 1.95) },
     ...ordinalStop(projects),
   );
 

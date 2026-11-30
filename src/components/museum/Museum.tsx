@@ -248,6 +248,8 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
     };
     const onTouchEnd = (e: TouchEvent) => {
       if (!touch || touch.native !== false || touch.held) { touch = null; return; }
+      // that touch turned the view: it is not also a step
+      if (engineRef.current?.looked()) { touch = null; return; }
       const dy = touch.y - e.changedTouches[0].clientY;
       const quick = performance.now() - touch.t < 300;
       touch = null;
@@ -405,7 +407,7 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
               </Link>
             </div>
           )}
-          {active === 0 && <p className="text-xs text-white/50 mt-2">Scroll, swipe, or use the arrow keys.</p>}
+          {active === 0 && <p className="text-xs text-white/50 mt-2">Scroll, swipe, or use the arrow keys. Drag to look around.</p>}
         </div>
       </div>
 
