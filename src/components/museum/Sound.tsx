@@ -11,12 +11,30 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { acousticsTable, createRoomSound, hearing, measureReverbs, type RoomSound } from './acoustics';
 
-const TRACK = encodeURI('/media/museum/01 - 3030 [Explicit].mp3');
-const TRACK_NAME = '3030, Deltron 3030';
-const LEVEL = 0.85;
+// "Vibing Over Venus" Kevin MacLeod (incompetech.com)
+// Licensed under Creative Commons: By Attribution 4.0
+// http://creativecommons.org/licenses/by/4.0/
+// The licence asks for that credit where visitors can see it: MusicCredit
+const TRACK = '/media/museum/vibing-over-venus.mp3';
+const TRACK_NAME = 'Vibing Over Venus, Kevin MacLeod';
+// The recording is a quiet one, so it is turned up to sit where a
+// louder master would
+const LEVEL = 1.9;
 const PREF_KEY = 'museum:sound';
 
 type Ear = [number, number, number, number, number, number];
+
+export function MusicCredit({ className = '' }: { className?: string }) {
+  const link = 'underline decoration-white/30 hover:decoration-white';
+  return (
+    <p className={className}>
+      Music: “Vibing Over Venus” by{' '}
+      <a href="https://incompetech.com" target="_blank" rel="noopener noreferrer" className={link}>Kevin MacLeod</a>
+      {' '}(incompetech.com),{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className={link}>CC BY 4.0</a>
+    </p>
+  );
+}
 
 export function MuseumSound({ ear, className = '' }: { ear: () => Ear | null; className?: string }) {
   const audio = useRef<HTMLAudioElement | null>(null);

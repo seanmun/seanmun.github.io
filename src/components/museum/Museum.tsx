@@ -28,7 +28,7 @@ const MODAL_THEME = { theme: 'light' as const };
 const AT_KEY = 'museum:at';
 let crashChecked = false;
 import type { MuseumHandle } from './engine';
-import { MuseumSound } from './Sound';
+import { MuseumSound, MusicCredit } from './Sound';
 
 export default function Museum({ projects, ordinals, tours }: { projects: MuseumProject[]; ordinals: string[]; tours: Record<string, PanelContent[]> }) {
   const stations = useMemo(() => buildStations(projects, tours), [projects, tours]);
@@ -360,6 +360,7 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
             <p className="px-2 pb-1 text-[10px] uppercase tracking-widest text-white/50">About Sean</p>
             <AboutLinks from="rooms menu" onOpen={openAbout} className="grid grid-cols-2 gap-1" linkClass="rounded-lg px-2 py-1.5 text-sm text-left hover:bg-white/10" />
           </div>
+          <MusicCredit className="mt-2 border-t border-white/15 pt-2 px-3 pb-1 text-[11px] leading-snug text-white/60" />
         </nav>
       )}
 
