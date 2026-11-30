@@ -40,6 +40,9 @@ export interface MuseumHandle {
   setInset(px: number): void;
   // The classified door in the bunker, for the conversation at it
   door(): DoorControls | null;
+  // Where the visitor's head is and which way it faces, for the sound:
+  // [x, y, z, forwardX, forwardY, forwardZ]
+  ear(): [number, number, number, number, number, number];
   dispose(): void;
 }
 
@@ -1666,6 +1669,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     };
   }
 
+  const earDir = new THREE.Vector3();
   return {
     setScroll(s: number) {
       scroll = s;
@@ -1678,6 +1682,10 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     },
     door() {
       return vault;
+    },
+    ear() {
+      camera.getWorldDirection(earDir);
+      return [camera.position.x, camera.position.y, camera.position.z, earDir.x, earDir.y, earDir.z];
     },
     dispose() {
       cancelAnimationFrame(raf);

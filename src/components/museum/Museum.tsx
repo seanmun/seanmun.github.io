@@ -28,6 +28,7 @@ const MODAL_THEME = { theme: 'light' as const };
 const AT_KEY = 'museum:at';
 let crashChecked = false;
 import type { MuseumHandle } from './engine';
+import { MuseumSound } from './Sound';
 
 export default function Museum({ projects, ordinals, tours }: { projects: MuseumProject[]; ordinals: string[]; tours: Record<string, PanelContent[]> }) {
   const stations = useMemo(() => buildStations(projects, tours), [projects, tours]);
@@ -49,6 +50,7 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
   const knockRef = useRef<() => void>(() => {});
   const registerKnock = useCallback((fn: () => void) => { knockRef.current = fn; }, []);
   const doorControls = useCallback(() => engineRef.current?.door() ?? null, []);
+  const ear = useCallback(() => engineRef.current?.ear() ?? null, []);
   const [active, setActive] = useState(0);
   const activeIdRef = useRef(stations[0]?.id ?? '');
   useEffect(() => {
@@ -313,18 +315,19 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
 
       {/* Top bar */}
       <header className="fixed top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-6 py-4 pointer-events-none">
-        <Link href="/" className="pointer-events-auto text-sm tracking-[0.25em] uppercase font-light text-white mix-blend-difference">
+        <Link href="/" className="pointer-events-auto hidden min-[380px]:block whitespace-nowrap text-sm tracking-[0.14em] sm:tracking-[0.25em] uppercase font-light text-white mix-blend-difference">
           Sean Munley
         </Link>
-        <div className="flex items-center gap-2 pointer-events-auto">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+          <MuseumSound ear={ear} />
           <button
             onClick={() => setMapOpen((o) => !o)}
             aria-expanded={mapOpen}
-            className="rounded-full bg-black/55 backdrop-blur px-4 py-2 text-xs uppercase tracking-widest text-white hover:bg-black/70"
+            className="rounded-full bg-black/55 backdrop-blur px-3 sm:px-4 py-2 text-xs uppercase tracking-widest text-white hover:bg-black/70"
           >
             Rooms
           </button>
-          <Link href="/" className="rounded-full bg-white/75 backdrop-blur px-4 py-2 text-xs uppercase tracking-widest text-black hover:bg-white">
+          <Link href="/" className="rounded-full bg-white/75 backdrop-blur whitespace-nowrap px-3 sm:px-4 py-2 text-xs uppercase tracking-widest text-black hover:bg-white">
             Classic site
           </Link>
         </div>
