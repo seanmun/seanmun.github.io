@@ -534,6 +534,104 @@ export const projects: Project[] = [
     }
   },
   {
+    title: "Human-Diet.com",
+    slug: "human-diet",
+    description: "Walk through 300,000 years of eating. A man, a woman and a child walk a three.js world from forager camps through the ice age, the first farms, cities and factories to today, on a road whose lanes are the diet itself. Their clothes, height and weight change with the era, and a live readout tracks life expectancy, body size and energy use. Under the world, a strictly linear timeline shows the scale: almost all of the change sits in the last sliver. Every number is tied to one of 95 checked sources.",
+    iconName: "Beef",
+    link: "https://www.human-diet.com/",
+    ariaLabel: "View Human-Diet.com project page",
+    status: "Prod",
+    techStack: ["React", "TypeScript", "Vite", "three.js", "WebGL", "Canvas", "Framer Motion", "Tailwind CSS", "Vercel"],
+    repos: ["1-pixel-health"],
+    showGitStats: false,
+    // Media lives in public/media/humandiet: a scroll recording of the live
+    // site (sped up 1.6x) and stills from the same session, plus crops of
+    // the Objects and Method & Sources tabs. Re-recorded Nov 2026 with the
+    // finished Blender models.
+    modalContent: {
+      heroMedia: {
+        type: "video",
+        src: "/media/humandiet/walk.mp4",
+        poster: "/media/humandiet/walk.jpg",
+        width: 1120,
+        height: 700,
+        alt: "Scrolling through Human-Diet.com: three walkers cross a 3D world from forager camps past the first farms and towns to a modern landscape of refineries and monocrops, while the year counter runs from 300,000 BCE to 2025 and the diet lanes under their feet shift from meat and plants to seed oils and processed food"
+      },
+      overview: "For nearly all of human history we ate one broadly stable diet. Then, in the last few lifetimes, seed oils and ultra-processed food rewrote it. Human Diet makes you feel that instead of reading it: you scroll, and three people walk from 300,000 years ago to today, while the world, their bodies and the food under their feet change around them.",
+      detailSections: [
+        {
+          heading: "A walk through 300,000 years",
+          body: "The road is the data. Its lanes are the eight food groups, each as wide as its share of the diet, so the road itself changes colour as the walkers move through time. The world around it changes too: forager camps and open grassland, the snow and mammoths of the ice age, the first fields and villages, stone towns, then factories, monocrops and seed-oil refineries. Fifteen chapters tell the story along the way, each with what people ate, how they prepared it, and the sources behind it.",
+          media: [
+            { type: "image", src: "/media/humandiet/ice-age.jpg", width: 1800, height: 1125, alt: "18,000 BCE: the walkers cross a snowy ice-age landscape past mammoths and hide tents, beside the chapter Peak reliance on the hunt", caption: "18,000 BCE: peak reliance on the hunt." },
+            { type: "image", src: "/media/humandiet/factory.jpg", width: 1800, height: 1125, alt: "1865 CE: a brick factory and canning beside fields, under the chapter The first factory food", caption: "1865: the first factory food." }
+          ]
+        },
+        {
+          heading: "Bodies that follow the data",
+          body: "The walkers aren't decoration. Their height and weight come from the evidence for each era, and they wear six outfits along the way, from hides and sewn furs to a T-shirt, jeans and sneakers. A readout in the corner tracks the numbers as you go.",
+          media: [
+            { type: "image", src: "/media/humandiet/convenience.jpg", width: 1800, height: 1125, alt: "1998 CE: the walkers in modern clothes pass factories and a store, with the readout showing life expectancy 76 years, height 176 cm, weight 85 kg and 58% of the diet from seed oils and ultra-processed food", caption: "1998: the golden age of processing." }
+          ],
+          bullets: [
+            "Life expectancy at birth, and the median age at death",
+            "Adult height and weight",
+            "Energy used per person per year, from about 1,700 kWh for a forager to over 80,000 today",
+            "The share of the diet from seed oils and ultra-processed food, from 0% for nearly all of history to 58% today"
+          ]
+        },
+        {
+          heading: "Honest scale, kept from the first version",
+          body: "On a truthful linear timeline, the modern era is a hair-thin sliver at the edge, so all the drama is invisible. The tempting fix is to stretch the recent past. I built that version early on and threw it out, because it gives the last 200 years the same visual weight as 200,000, which is the exact distortion the project exists to expose.",
+          media: [
+            { type: "image", src: "/media/humandiet/strip.jpg", width: 1800, height: 180, alt: "The linear timeline strip: about 300,000 years of essentially one diet as flat bands, with all of the change crammed into the last sliver at the right edge", caption: "Every year drawn the same width. All the change is in the last sliver." }
+          ],
+          footer: "So the timeline strip under the world stays strictly linear, and the walk above it is openly a time-lapse. The walkers slow down as they near the present, from more than a thousand years per step to about six months, and the screen always says what one step is worth. The walk carries the story, and the strip keeps the proportions true."
+        },
+        {
+          heading: "Every number has a source",
+          body: "The rebuild came with a full Method & Sources page: 95 checked sources in eight topics, the evidence behind each chapter, and plain notes on what the numbers are and aren't. The diet bands are a stylised reconstruction, not a measurement, and the page says so. Prehistoric shares carry wide uncertainty, and values before about 1800 are reconstructions from many populations.",
+          media: [
+            { type: "image", src: "/media/humandiet/sources.jpg", width: 1000, height: 1260, alt: "The Method & Sources page: How time is drawn, explaining the linear timeline and the time-lapse walk, and What the numbers are and are not", caption: "Method & Sources: how it's drawn, and what the numbers can't tell you." }
+          ]
+        },
+        {
+          heading: "How it's built",
+          bullets: [
+            "A three.js world built entirely in code: the walkers, animals, plants, buildings and machines are procedural low-poly models, generated and placed per era as the camera moves",
+            "The walkers' bodies scale with the data each frame. Girth follows body mass, with children affected less",
+            "React, TypeScript and Vite for the app, with Framer Motion tying the whole experience to scroll position",
+            "The timeline strip is a hand-built canvas streamgraph, and on devices without WebGL it becomes the whole experience",
+            "Diet, body, lifespan and energy curves are structured datasets, each keyed to its sources and interpolated between eras"
+          ]
+        },
+        {
+          heading: "A world modelled in Blender",
+          body: "The world started as low-poly placeholders, built to be replaced. The site's Objects tab was the production brief, listing each object's real-world size, the era it appears in and the variants it needs. Each one has since been modelled in Blender and swapped in, more than 80 in all, from the rigged walkers to the woolly mammoth.",
+          media: [
+            { type: "image", src: "/media/humandiet/objects.jpg", width: 1500, height: 1260, alt: "The Objects tab: how to deliver a model (one .glb per object, real-world metres, PBR materials, no baked lighting, no real logos) and the first entries, the man, woman and child walkers", caption: "The model brief lives on the site." }
+          ],
+          bullets: [
+            "Rigged walkers with a real walk cycle in all six era outfits, their height and build following each era's body data",
+            "Physically based materials and real-world scale for every object, exported as one compressed .glb per model so it drops straight into the scene",
+            "Instanced crop rows and props scattered by the hundred, with Draco-compressed meshes loaded as the walk reaches them, to keep it smooth on a phone"
+          ]
+        }
+      ],
+      technicalDetails: "React 18 and TypeScript on Vite, with three.js and WebGL for the walking world, a hand-built canvas streamgraph for the timeline, Framer Motion for scroll-driven animation, and Tailwind CSS. Deployed on Vercel. Data lives in typed modules for diet composition, vitals, chapters and sources, each value keyed to its references.",
+      callToAction: {
+        primary: {
+          label: "Visit Human-Diet.com",
+          url: "https://www.human-diet.com/"
+        },
+        secondary: {
+          label: "Work with me",
+          url: "/#work-with-me"
+        }
+      }
+    }
+  },
+  {
     title: "Agent Army",
     slug: "agent-army",
     description: "A growing fleet of Telegram bots and agents, each with one job it does relentlessly: Hinkie runs my fantasy basketball league and channels the Process, A.I.bert turns text messages into a private self-hosted health data lake, and ITYSL Bot drops the perfect sketch clip into any chat. Chat interfaces, real infrastructure, always on duty.",
@@ -863,104 +961,6 @@ export const projects: Project[] = [
     status: "Prod",
     techStack: ["React", "Typescript", "Next.js", "Express.js", "PostgreSQL", "Node.js", "Vercel"],
     repos: ["RumbleRaffle"],
-  },
-  {
-    title: "Human-Diet.com",
-    slug: "human-diet",
-    description: "Walk through 300,000 years of eating. A man, a woman and a child walk a three.js world from forager camps through the ice age, the first farms, cities and factories to today, on a road whose lanes are the diet itself. Their clothes, height and weight change with the era, and a live readout tracks life expectancy, body size and energy use. Under the world, a strictly linear timeline shows the scale: almost all of the change sits in the last sliver. Every number is tied to one of 95 checked sources.",
-    iconName: "Beef",
-    link: "https://www.human-diet.com/",
-    ariaLabel: "View Human-Diet.com project page",
-    status: "Prod",
-    techStack: ["React", "TypeScript", "Vite", "three.js", "WebGL", "Canvas", "Framer Motion", "Tailwind CSS", "Vercel"],
-    repos: ["1-pixel-health"],
-    showGitStats: false,
-    // Media lives in public/media/humandiet: a scroll recording of the live
-    // site (sped up 1.6x) and stills from the same session, plus crops of
-    // the Objects and Method & Sources tabs. Re-recorded Nov 2026 with the
-    // finished Blender models.
-    modalContent: {
-      heroMedia: {
-        type: "video",
-        src: "/media/humandiet/walk.mp4",
-        poster: "/media/humandiet/walk.jpg",
-        width: 1120,
-        height: 700,
-        alt: "Scrolling through Human-Diet.com: three walkers cross a 3D world from forager camps past the first farms and towns to a modern landscape of refineries and monocrops, while the year counter runs from 300,000 BCE to 2025 and the diet lanes under their feet shift from meat and plants to seed oils and processed food"
-      },
-      overview: "For nearly all of human history we ate one broadly stable diet. Then, in the last few lifetimes, seed oils and ultra-processed food rewrote it. Human Diet makes you feel that instead of reading it: you scroll, and three people walk from 300,000 years ago to today, while the world, their bodies and the food under their feet change around them.",
-      detailSections: [
-        {
-          heading: "A walk through 300,000 years",
-          body: "The road is the data. Its lanes are the eight food groups, each as wide as its share of the diet, so the road itself changes colour as the walkers move through time. The world around it changes too: forager camps and open grassland, the snow and mammoths of the ice age, the first fields and villages, stone towns, then factories, monocrops and seed-oil refineries. Fifteen chapters tell the story along the way, each with what people ate, how they prepared it, and the sources behind it.",
-          media: [
-            { type: "image", src: "/media/humandiet/ice-age.jpg", width: 1800, height: 1125, alt: "18,000 BCE: the walkers cross a snowy ice-age landscape past mammoths and hide tents, beside the chapter Peak reliance on the hunt", caption: "18,000 BCE: peak reliance on the hunt." },
-            { type: "image", src: "/media/humandiet/factory.jpg", width: 1800, height: 1125, alt: "1865 CE: a brick factory and canning beside fields, under the chapter The first factory food", caption: "1865: the first factory food." }
-          ]
-        },
-        {
-          heading: "Bodies that follow the data",
-          body: "The walkers aren't decoration. Their height and weight come from the evidence for each era, and they wear six outfits along the way, from hides and sewn furs to a T-shirt, jeans and sneakers. A readout in the corner tracks the numbers as you go.",
-          media: [
-            { type: "image", src: "/media/humandiet/convenience.jpg", width: 1800, height: 1125, alt: "1998 CE: the walkers in modern clothes pass factories and a store, with the readout showing life expectancy 76 years, height 176 cm, weight 85 kg and 58% of the diet from seed oils and ultra-processed food", caption: "1998: the golden age of processing." }
-          ],
-          bullets: [
-            "Life expectancy at birth, and the median age at death",
-            "Adult height and weight",
-            "Energy used per person per year, from about 1,700 kWh for a forager to over 80,000 today",
-            "The share of the diet from seed oils and ultra-processed food, from 0% for nearly all of history to 58% today"
-          ]
-        },
-        {
-          heading: "Honest scale, kept from the first version",
-          body: "On a truthful linear timeline, the modern era is a hair-thin sliver at the edge, so all the drama is invisible. The tempting fix is to stretch the recent past. I built that version early on and threw it out, because it gives the last 200 years the same visual weight as 200,000, which is the exact distortion the project exists to expose.",
-          media: [
-            { type: "image", src: "/media/humandiet/strip.jpg", width: 1800, height: 180, alt: "The linear timeline strip: about 300,000 years of essentially one diet as flat bands, with all of the change crammed into the last sliver at the right edge", caption: "Every year drawn the same width. All the change is in the last sliver." }
-          ],
-          footer: "So the timeline strip under the world stays strictly linear, and the walk above it is openly a time-lapse. The walkers slow down as they near the present, from more than a thousand years per step to about six months, and the screen always says what one step is worth. The walk carries the story, and the strip keeps the proportions true."
-        },
-        {
-          heading: "Every number has a source",
-          body: "The rebuild came with a full Method & Sources page: 95 checked sources in eight topics, the evidence behind each chapter, and plain notes on what the numbers are and aren't. The diet bands are a stylised reconstruction, not a measurement, and the page says so. Prehistoric shares carry wide uncertainty, and values before about 1800 are reconstructions from many populations.",
-          media: [
-            { type: "image", src: "/media/humandiet/sources.jpg", width: 1000, height: 1260, alt: "The Method & Sources page: How time is drawn, explaining the linear timeline and the time-lapse walk, and What the numbers are and are not", caption: "Method & Sources: how it's drawn, and what the numbers can't tell you." }
-          ]
-        },
-        {
-          heading: "How it's built",
-          bullets: [
-            "A three.js world built entirely in code: the walkers, animals, plants, buildings and machines are procedural low-poly models, generated and placed per era as the camera moves",
-            "The walkers' bodies scale with the data each frame. Girth follows body mass, with children affected less",
-            "React, TypeScript and Vite for the app, with Framer Motion tying the whole experience to scroll position",
-            "The timeline strip is a hand-built canvas streamgraph, and on devices without WebGL it becomes the whole experience",
-            "Diet, body, lifespan and energy curves are structured datasets, each keyed to its sources and interpolated between eras"
-          ]
-        },
-        {
-          heading: "A world modelled in Blender",
-          body: "The world started as low-poly placeholders, built to be replaced. The site's Objects tab was the production brief, listing each object's real-world size, the era it appears in and the variants it needs. Each one has since been modelled in Blender and swapped in, more than 80 in all, from the rigged walkers to the woolly mammoth.",
-          media: [
-            { type: "image", src: "/media/humandiet/objects.jpg", width: 1500, height: 1260, alt: "The Objects tab: how to deliver a model (one .glb per object, real-world metres, PBR materials, no baked lighting, no real logos) and the first entries, the man, woman and child walkers", caption: "The model brief lives on the site." }
-          ],
-          bullets: [
-            "Rigged walkers with a real walk cycle in all six era outfits, their height and build following each era's body data",
-            "Physically based materials and real-world scale for every object, exported as one compressed .glb per model so it drops straight into the scene",
-            "Instanced crop rows and props scattered by the hundred, with Draco-compressed meshes loaded as the walk reaches them, to keep it smooth on a phone"
-          ]
-        }
-      ],
-      technicalDetails: "React 18 and TypeScript on Vite, with three.js and WebGL for the walking world, a hand-built canvas streamgraph for the timeline, Framer Motion for scroll-driven animation, and Tailwind CSS. Deployed on Vercel. Data lives in typed modules for diet composition, vitals, chapters and sources, each value keyed to its references.",
-      callToAction: {
-        primary: {
-          label: "Visit Human-Diet.com",
-          url: "https://www.human-diet.com/"
-        },
-        secondary: {
-          label: "Work with me",
-          url: "/#work-with-me"
-        }
-      }
-    }
   },
   {
     title: "TrustThePick.com",
