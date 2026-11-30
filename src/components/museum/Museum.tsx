@@ -319,7 +319,7 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
           Sean Munley
         </Link>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
-          <MuseumSound ear={ear} />
+          <MuseumSound ear={ear} invite={!loading && !failed && active === 0 && !mapOpen && !placard && !about} />
           <button
             onClick={() => setMapOpen((o) => !o)}
             aria-expanded={mapOpen}

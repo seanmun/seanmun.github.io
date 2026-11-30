@@ -344,17 +344,17 @@ const R = (k: number) => -16.5 - PITCH / 2 - PITCH * k;
 
 export const GALLERY_PIECES: GalleryPiece[] = [
   // Left wall
-  { id: 'aj1', kind: 'photo', src: '/media/museum/photos/aj1hanging.jpg', side: -1, z: L(0), y: 2.0, size: 1.5, title: 'Hung Up', note: 'Jordan 1s on a sconce' },
-  { id: 'love', kind: 'photo', src: '/media/museum/photos/love.jpg', side: -1, z: L(1), y: 2.0, size: 1.6, title: 'Love', note: 'Mural on a city wall' },
-  { id: 'framehoop', kind: 'photo', src: '/media/museum/photos/framehoop.jpg', side: -1, z: L(2), y: 2.0, size: 1.5, title: 'Frame Hoop', note: 'A hoop through the print' },
-  { id: 'chandelier', kind: 'photo', src: '/media/museum/photos/chandelier.jpg', side: -1, z: L(3), y: 2.0, size: 1.6, title: 'Chandelier', note: 'Shoes hung from crystal' },
-  { id: 'beached', kind: 'photo', src: '/media/museum/photos/beachedhoop.jpg', side: -1, z: L(4), y: 2.0, size: 1.5, title: 'Beached Hoop', note: 'Framed print' },
+  { id: 'moto', kind: 'photo', src: '/media/museum/photos/motoDeath.jpg', side: -1, z: L(0), y: 2.0, size: 1.6, title: 'Last Ride', note: 'Wall mural' },
+  { id: 'hoody', kind: 'photo', src: '/media/museum/photos/hoody.jpg', side: -1, z: L(1), y: 2.0, size: 1.6, title: 'Hoody', note: 'Hoodie and flag, in paint' },
+  { id: 'surfing', kind: 'photo', src: '/media/museum/photos/surfingEvolution.jpg', side: -1, z: L(2), y: 2.0, size: 1.7, title: 'Surfing Evolution', note: 'A painted wall by the beach' },
+  { id: 'vibe', kind: 'photo', src: '/media/museum/photos/vibe.jpg', side: -1, z: L(3), y: 2.0, size: 1.7, title: 'Vibe', note: 'Building mural' },
+  { id: 'hang11', kind: 'photo', src: '/media/museum/photos/hang11.jpg', side: -1, z: L(4), y: 2.0, size: 1.5, title: 'Hang 11', note: 'A sneaker on the line' },
   // Right wall
-  { id: 'moto', kind: 'photo', src: '/media/museum/photos/motoDeath.jpg', side: 1, z: R(0), y: 2.0, size: 1.6, title: 'Last Ride', note: 'Wall mural' },
-  { id: 'hoody', kind: 'photo', src: '/media/museum/photos/hoody.jpg', side: 1, z: R(1), y: 2.0, size: 1.6, title: 'Hoody', note: 'Hoodie and flag, in paint' },
-  { id: 'surfing', kind: 'photo', src: '/media/museum/photos/surfingEvolution.jpg', side: 1, z: R(2), y: 2.0, size: 1.7, title: 'Surfing Evolution', note: 'A painted wall by the beach' },
-  { id: 'vibe', kind: 'photo', src: '/media/museum/photos/vibe.jpg', side: 1, z: R(3), y: 2.0, size: 1.7, title: 'Vibe', note: 'Building mural' },
-  { id: 'hang11', kind: 'photo', src: '/media/museum/photos/hang11.jpg', side: 1, z: R(4), y: 2.0, size: 1.5, title: 'Hang 11', note: 'A sneaker on the line' },
+  { id: 'aj1', kind: 'photo', src: '/media/museum/photos/aj1hanging.jpg', side: 1, z: R(0), y: 2.0, size: 1.5, title: 'Hung Up', note: 'Jordan 1s on a sconce' },
+  { id: 'love', kind: 'photo', src: '/media/museum/photos/love.jpg', side: 1, z: R(1), y: 2.0, size: 1.6, title: 'Love', note: 'Mural on a city wall' },
+  { id: 'framehoop', kind: 'photo', src: '/media/museum/photos/framehoop.jpg', side: 1, z: R(2), y: 2.0, size: 1.5, title: 'Frame Hoop', note: 'A hoop through the print' },
+  { id: 'chandelier', kind: 'photo', src: '/media/museum/photos/chandelier.jpg', side: 1, z: R(3), y: 2.0, size: 1.6, title: 'Chandelier', note: 'Shoes hung from crystal' },
+  { id: 'beached', kind: 'photo', src: '/media/museum/photos/beachedhoop.jpg', side: 1, z: R(4), y: 2.0, size: 1.5, title: 'Beached Hoop', note: 'Framed print' },
 ];
 
 // ---------- the walk ----------
@@ -421,8 +421,8 @@ export function buildStations(projects: MuseumProject[], tours: Record<string, P
     { id: 'gallery', group: 'Gallery', label: 'The Gallery', sub: 'Prints from the mood board, under a glass roof', pos: [0, EYE, -11.5], look: [0, 3.1, -32] },
   ];
   stations.push(
-    { id: 'prints-right', group: 'Gallery', label: 'Prints', sub: 'Hoody and Surfing Evolution', ...bayView(1, (piece('hoody').z + piece('surfing').z) / 2, 1.95) },
-    { id: 'prints-left', group: 'Gallery', label: 'Prints', sub: 'Chandelier and Beached Hoop', ...bayView(-1, (piece('chandelier').z + piece('beached').z) / 2, 1.95) },
+    { id: 'prints-left', group: 'Gallery', label: 'Prints', sub: 'Hoody and Surfing Evolution', ...bayView(-1, (piece('hoody').z + piece('surfing').z) / 2, 1.95) },
+    { id: 'prints-right', group: 'Gallery', label: 'Prints', sub: 'Chandelier and Beached Hoop', ...bayView(1, (piece('chandelier').z + piece('beached').z) / 2, 1.95) },
     ...ordinalStop(projects),
   );
 

@@ -1,8 +1,10 @@
 // File: src/components/museum/Sound.tsx
 // Purpose: Music for the walk. An experiment: one looping track, played
 // from speakers in the rooms and heard from where you stand (acoustics.ts),
-// with a button in the top bar to turn it off. Browsers only let sound
-// start after the visitor has touched the page, so it tries on arrival
+// with a button in the top bar to turn it on and off. It starts off: a
+// visitor who has never chosen is asked once, at the first stop, and the
+// answer is remembered. For someone who chose sound before, browsers only
+// let it start after they have touched the page, so it tries on arrival
 // (which works when they came in through the door on the home page) and
 // otherwise waits for the first tap, click or key.
 //   ?flat  plays the track as it is, with no rooms, to compare
@@ -36,16 +38,23 @@ export function MusicCredit({ className = '' }: { className?: string }) {
   );
 }
 
-export function MuseumSound({ ear, className = '' }: { ear: () => Ear | null; className?: string }) {
+export function MuseumSound({ ear, invite = false, className = '' }: {
+  ear: () => Ear | null;
+  // A good moment to ask: the museum is open and the visitor is at the door
+  invite?: boolean;
+  className?: string;
+}) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const room = useRef<RoomSound | null>(null);
   const pausing = useRef(0);
   const earRef = useRef(ear);
   useEffect(() => { earRef.current = ear; }, [ear]);
   // What the visitor wants, and whether it is actually sounding
-  const [wanted, setWanted] = useState(true);
+  const [wanted, setWanted] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const wantedRef = useRef(true);
+  const wantedRef = useRef(false);
+  // Nobody has answered yet on this browser
+  const [undecided, setUndecided] = useState(false);
 
   const start = useCallback(async () => {
     if (!wantedRef.current || document.hidden) return false;
@@ -89,12 +98,15 @@ export function MuseumSound({ ear, className = '' }: { ear: () => Ear | null; cl
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(PREF_KEY) === 'off') {
-        wantedRef.current = false;
-        setWanted(false);
+      const pref = localStorage.getItem(PREF_KEY);
+      if (pref === 'on') {
+        wantedRef.current = true;
+        setWanted(true);
+      } else if (pref !== 'off') {
+        setUndecided(true);
       }
     } catch {
-      // no storage: sound stays on by default
+      setUndecided(true); // no storage: ask, and it stays off unless they say yes
     }
 
     const unlock = () => { void start().then((ok) => { if (ok) release(); }); };
@@ -133,17 +145,50 @@ export function MuseumSound({ ear, className = '' }: { ear: () => Ear | null; cl
     };
   }, [start, stop]);
 
-  const toggle = () => {
-    const next = !wantedRef.current;
+  const choose = (next: boolean) => {
     wantedRef.current = next;
     setWanted(next);
+    setUndecided(false);
     try { localStorage.setItem(PREF_KEY, next ? 'on' : 'off'); } catch { /* not remembered */ }
     if (next) void start();
     else stop();
   };
+  const toggle = () => choose(!wantedRef.current);
 
   const on = wanted && playing;
   return (
+    <>
+      {invite && undecided && (
+        <div
+          role="region"
+          aria-label="Sound"
+          className="fixed top-16 right-4 sm:right-6 z-20 w-64 rounded-2xl bg-black/75 backdrop-blur p-4 text-white shadow-2xl animate-[museumIn_.5s_ease-out]"
+        >
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <Volume2 className="w-4 h-4" aria-hidden="true" />
+            Walk with sound?
+          </p>
+          <p className="mt-1.5 text-[13px] leading-snug text-white/75">
+            The music is spatial: it plays from speakers in each room, and every room has its own echo as you walk through. Best with headphones.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={() => choose(true)}
+              data-track="Museum sound prompt: play"
+              className="rounded-full bg-white text-black px-4 py-1.5 text-sm font-medium hover:bg-white/85"
+            >
+              Play music
+            </button>
+            <button
+              onClick={() => choose(false)}
+              data-track="Museum sound prompt: not now"
+              className="rounded-full border border-white/40 px-4 py-1.5 text-sm hover:bg-white/10"
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
     <button
       onClick={toggle}
       aria-pressed={wanted}
@@ -154,5 +199,6 @@ export function MuseumSound({ ear, className = '' }: { ear: () => Ear | null; cl
     >
       {on ? <Volume2 className="w-4 h-4" /> : <VolumeX className={`w-4 h-4 ${wanted ? 'opacity-60' : ''}`} />}
     </button>
+    </>
   );
 }
