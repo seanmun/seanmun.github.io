@@ -919,7 +919,31 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       else if (!m.want && m.root) { freeModel(m.root); m.root = null; }
     }
   };
-  if (!mobile) for (const m of roomModels) { m.want = true; loadModel(m, gltf); }
+  // Desktop keeps every model once it has it, but doesn't hold the door for
+  // the rooms': the loading screen waits for the lobby and the gallery only,
+  // then the rooms' models come in behind it, two at a time, the nearest
+  // room to the visitor first (so jumping to a far room brings its own
+  // forward). The baking tools need the whole building at once.
+  let backfilling = !mobile && !dumping;
+  const tries = new Map<RoomModel, number>();
+  if (dumping && !mobile) for (const m of roomModels) { m.want = true; loadModel(m, gltf); }
+  const backfill = (s: number) => {
+    if (!backfilling || !allLoaded) return;
+    let busy = 0, next: RoomModel | null = null, nextD = Infinity;
+    for (const m of roomModels) {
+      if (m.busy) { busy++; continue; }
+      if (m.root || (tries.get(m) ?? 0) >= 2) continue; // (a file that won't load is left alone)
+      const span = roomSpan[m.room];
+      const d = !span ? 0 : s < span.first ? span.first - s : s > span.last ? s - span.last : 0;
+      if (d < nextD) { nextD = d; next = m; }
+    }
+    if (!next) { if (!busy) { backfilling = false; sunDirty = Math.max(sunDirty, 90); } return; }
+    if (busy >= 2) return;
+    next.want = true;
+    tries.set(next, (tries.get(next) ?? 0) + 1);
+    loadModel(next, lazyGltf);
+    sunDirty = Math.max(sunDirty, 30);
+  };
   // Phones' posters: load from 3 stops ahead, free 4.5 stops past, and
   // free once the screen's video is showing
   const updatePosters = (s: number) => {
@@ -1538,7 +1562,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   // frame counts for at most 50 ms.
   let perfFrames = 0, perfTime = 0, perfSettled = false;
   const adapt = (dt: number) => {
-    if (perfSettled || !allLoaded || sunDirty > 0 || document.hidden) return;
+    if (perfSettled || !allLoaded || backfilling || sunDirty > 0 || document.hidden) return;
     perfFrames++;
     perfTime += mobile ? Math.min(dt, 0.05) : dt;
     if (perfTime < 1.5) return;
@@ -1656,7 +1680,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     if (sunDirty > 0) { sun.shadow.needsUpdate = true; sunDirty--; }
     if (!reduceMotion) sPivot.rotation.y = t * 0.25;
     for (const a of animators) a(t, dt);
-    if (mobile) { updateModels(scroll); updatePosters(scroll); }
+    if (mobile) { updateModels(scroll); updatePosters(scroll); } else backfill(held ?? scroll);
     updatePanels(scroll);
     if (post) post.render(dt, t);
     else renderer.render(scene, camera);
