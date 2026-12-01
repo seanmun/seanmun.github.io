@@ -253,6 +253,12 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   const LOBBY_MAT = { wall: own(M.concrete), floor: own(M.marbleFloor) };
   const GALLERY_MAT = { wall: own(M.plaster), floor: own(M.polished), ceil: own(M.ceiling) };
   const noBake = new URLSearchParams(window.location.search).has('nobake'); // ?nobake: live light, to compare
+  // The baking tools open the museum with both ?bake and ?nobake (dump.js).
+  // Then the scene also carries the lights that exist only to be baked: the
+  // real sources of a room's light (its ceiling downlights), which would cost
+  // too much to run live. Their light reaches the museum as the room's bake.
+  const dumping = noBake && new URLSearchParams(window.location.search).has('bake');
+  const bakeLight = (l: THREE.SpotLight) => { if (dumping) scene.add(l, l.target); };
 
   const LOBBY_SKYLIGHTS: Hole[] = [-5, 0, 5].map((x) => ({ x0: x - 0.55, x1: x + 0.55, z0: 4, z1: -12 }));
   space(LOBBY, LOBBY_MAT.wall, LOBBY_MAT.floor, LOBBY_MAT.wall, { skylights: LOBBY_SKYLIGHTS });
@@ -570,8 +576,6 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   // fogRange: [near, far]; rooms keep the building's default
   // the MNS grid runs from the room's back left corner
   const MNS_GRID = ((r) => [r.x0, r.z1 + WALL_T / 2] as [number, number])(roomBounds(ROOM_SLUGS.indexOf('money-never-sleeps')));
-  const officeTiles = track(T.ceilingTiles());
-  const officeCeiling = std(officeTiles, 1.2, { roughness: 0.95, emissive: '#ffffff', emissiveMap: officeTiles, emissiveIntensity: 0.3 });
   const roomStyle: Record<string, { wall: Mat; floor: Mat | null; ceil: Mat; fog: string; fogRange?: [number, number] }> = {
     // A Haussmann salon: warm white plaster, oak chevrons (see haussmann.ts)
     'kinetic-email': { wall: std(track(T.plaster('#eee8dc', 21)), 4, { roughness: 0.92 }), floor: std(track(T.parquet()), 2.1, { roughness: 0.3 }), ceil: own(M.ceiling),
@@ -582,10 +586,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       wall: tronGrid(std(track(T.grain('#0c0f17', 7, 0.05)), 4, { roughness: 0.55, metalness: 0.15 }), { fadeTo: ROOM.h, origin: MNS_GRID }),
       floor: tronGrid(std(track(T.grain('#121216', 12, 0.05)), 3, { roughness: 0.4 }), { origin: MNS_GRID }),
       ceil: std(track(T.grain('#07090e', 8, 0.04)), 4), fog: '#0a0a0f' },
-    // (the office's lights shine down, so nothing lights its ceiling: the
-    // tiles carry a little glow of their own, standing in for the light
-    // that comes back up off the floor and the walls)
-    outlooksucks: { wall: std(track(T.grain('#cbc3ae', 9)), 4), floor: std(track(T.grain('#56606b', 10, 0.18)), 2), ceil: officeCeiling, fog: '#c9c4b5' },
+    outlooksucks: { wall: std(track(T.grain('#cbc3ae', 9)), 4), floor: std(track(T.grain('#56606b', 10, 0.18)), 2), ceil: std(track(T.ceilingTiles()), 1.2, { roughness: 0.95 }), fog: '#c9c4b5' },
     // Outdoors: "wall" is the building's back face, seen from the course;
     // the fog is a blue daylight haze that hides where the world ends
     'buddy-cup': { wall: M.concrete, floor: null, ceil: M.ceiling, fog: '#c3d0da', fogRange: [32, 185] },
@@ -673,7 +674,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     };
 
     if (slug === OUTDOOR_SLUG) {
-      vault = DRESS[slug]?.({ r, scene, box, plane, color, basic, track, animators, reduceMotion, slab, clickable, videoMat, model: model(i), mobile }) || null;
+      vault = DRESS[slug]?.({ r, scene, box, plane, color, basic, track, animators, reduceMotion, slab, clickable, videoMat, model: model(i), mobile, bakeLight }) || null;
       return;
     }
     const salon = slug === 'kinetic-email';
@@ -699,9 +700,23 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     // (×1.5 since the rooms grew from 14 to 18 m: the walls are further from it)
     // (the office has none: its light comes from the fittings in its ceiling)
     if (slug !== 'outlooksucks') {
-      const lamp = new THREE.PointLight('#fff1dc', 1.5 * (slug === 'rocket-pool-tour' ? 14 : slug === 'money-never-sleeps' ? 9 : 26), 0, 1.6);
-      lamp.position.set(0, salon ? SALON.chandelier.y + 0.2 : r.h - 0.6, r.zc);
-      scene.add(lamp);
+      const power = 1.5 * (slug === 'rocket-pool-tour' ? 14 : slug === 'money-never-sleeps' ? 9 : 26);
+      const y = salon ? SALON.chandelier.y + 0.2 : r.h - 0.6;
+      if (slug in ROOM_BAKES && !salon) {
+        // In a baked room without a chandelier this lamp is a stand-in: it
+        // lights the things in the room, and the bake leaves it out (the
+        // walls' light comes from the room's real fittings). It shines down
+        // only, so it leaves no glint of itself on the ceiling.
+        const fill = new THREE.SpotLight('#fff1dc', power, 0, 1.45, 0.3, 1.6);
+        fill.position.set(0, y, r.zc);
+        fill.target.position.set(0, 0, r.zc);
+        fill.userData.fill = true;
+        scene.add(fill, fill.target);
+      } else {
+        const lamp = new THREE.PointLight('#fff1dc', power, 0, 1.6);
+        lamp.position.set(0, y, r.zc);
+        scene.add(lamp);
+      }
     }
 
     // The screen on the left wall, and the placard to its right
@@ -744,10 +759,11 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       clickable.push(face);
     }
 
-    DRESS[slug]?.({ r, scene, box, plane, color, basic, track, animators, reduceMotion, slab, clickable, videoMat, model: model(i), mobile });
-    // The salon's light is baked in Blender (see bake.ts)
-    if (salon && !noBake) bakedLight({ name: 'salon', room: r, wallT: WALL_T, shell: [style.wall, style.floor ?? M.polished, style.ceil], scene, mobile, track, pmrem,
-      gain: mobile ? 1.08 : 1.35 }); // phones render at a brighter exposure
+    DRESS[slug]?.({ r, scene, box, plane, color, basic, track, animators, reduceMotion, slab, clickable, videoMat, model: model(i), mobile, bakeLight });
+    // These rooms' light is baked in Blender (see bake.ts)
+    const baked = ROOM_BAKES[slug];
+    if (baked && !noBake) bakedLight({ name: baked.name, room: r, wallT: WALL_T, shell: [style.wall, style.floor ?? M.polished, style.ceil], scene, mobile, track, pmrem,
+      gain: baked.gain[mobile ? 1 : 0] }); // phones render at a brighter exposure
   });
 
   // The speakers the music plays from, one pair to a space (speakers.ts)
@@ -1803,6 +1819,15 @@ const ROOM_MEDIA: Record<string, { video?: string; poster?: string }> = {
   'human-diet': { video: '/media/humandiet/walk.mp4', poster: '/media/humandiet/walk.jpg' },
 };
 
+// The rooms whose light is baked: the bake's file name, and how bright it
+// is shown [desktop, phone]
+const ROOM_BAKES: Record<string, { name: string; gain: [number, number] }> = {
+  'kinetic-email': { name: 'salon', gain: [1.35, 1.08] },
+  outlooksucks: { name: 'outlooksucks', gain: [1.2, 1.0] },
+  'rocket-pool-tour': { name: 'rocket-pool-tour', gain: [1.4, 1.15] },
+  'human-diet': { name: 'human-diet', gain: [1.2, 1.0] },
+};
+
 // ---------- room dressing ----------
 
 interface Kit {
@@ -1820,6 +1845,27 @@ interface Kit {
   videoMat(src: string, poster: string, still?: boolean): THREE.MeshBasicMaterial;
   model(src: string, onLoad: (root: THREE.Object3D, clips: THREE.AnimationClip[]) => void): void;
   mobile: boolean;
+  bakeLight(l: THREE.SpotLight): void; // a light that only the bake sees
+}
+
+// Recessed downlights in a ceiling: a trim ring and a glowing lens for each,
+// and the light it gives, which is baked into the room rather than run live
+function downlights(k: Kit, y: number, at: [number, number][], o: { color: string; trim: string; candela: number; angle: number }) {
+  const trim = k.color(o.trim, { roughness: 0.4, metalness: 0.3 });
+  const lens = k.track(new THREE.MeshBasicMaterial({ color: new THREE.Color(o.color).multiplyScalar(4.5), toneMapped: false }));
+  const ring = k.track(new THREE.CylinderGeometry(0.11, 0.125, 0.025, 28));
+  const disc = k.track(new THREE.CircleGeometry(0.085, 24).rotateX(Math.PI / 2));
+  for (const [x, z] of at) {
+    const r = new THREE.Mesh(ring, trim);
+    r.position.set(x, y - 0.0125, z);
+    const d = new THREE.Mesh(disc, lens);
+    d.position.set(x, y - 0.027, z);
+    k.scene.add(r, d);
+    const lamp = new THREE.SpotLight(o.color, o.candela, 0, o.angle, 1, 2);
+    lamp.position.set(x, y - 0.06, z);
+    lamp.target.position.set(x, 0, z);
+    k.bakeLight(lamp);
+  }
 }
 
 // The lit tubes of a neon sign, from its colour texture: pale, greenish
@@ -2130,7 +2176,7 @@ const DRESS: Record<string, (k: Kit) => void | DoorControls> = {
       const pan = k.color('#f1f1ec', { roughness: 0.55 });
       const frame = k.color('#dcdcd6', { roughness: 0.5, metalness: 0.2 });
       const cap = k.color('#8f9094', { roughness: 0.5 });
-      const tube = k.track(new THREE.MeshBasicMaterial({ color: new THREE.Color('#f3f7ff').multiplyScalar(2.2), toneMapped: false }));
+      const tube = k.track(new THREE.MeshBasicMaterial({ color: new THREE.Color('#f3f7ff').multiplyScalar(5), toneMapped: false }));
       const tubeGeo = k.track(new THREE.CylinderGeometry(0.019, 0.019, 1.06, 12).rotateZ(Math.PI / 2));
       const Y = ROOM.h, W = 1.2, D = 0.6;
       const rows = [-3.6, 0, 3.6].map((dz) => r.zc - 0.3 + dz);
@@ -2157,7 +2203,7 @@ const DRESS: Record<string, (k: Kit) => void | DoorControls> = {
         // Phones light a row with one lamp between its two fittings (they
         // only carry four spots at a time: see the light pool)
         for (const x of k.mobile ? [0] : [-3, 3]) {
-          const lamp = new THREE.SpotLight('#f1f6ff', k.mobile ? 80 : 46, 0, 1.36, 1, 1.6);
+          const lamp = new THREE.SpotLight('#f1f6ff', k.mobile ? 80 : 46, 0, 1.4, 0.4, 1.6);
           lamp.position.set(x, Y - 0.08, z);
           lamp.target.position.set(x, 0, z);
           k.scene.add(lamp, lamp.target);
@@ -2366,6 +2412,13 @@ const DRESS: Record<string, (k: Kit) => void | DoorControls> = {
     giantPhone(k, [-4.2, r.z1 + WALL_T / 2 + 0.42], 0, '/media/rocket/rro-phone.mp4', '/media/rocket/rro-phone.jpg',
       ['The RRO app', 'Rocket Pool Tour', 'Every rack scored as you tap', 'Live demo, nothing saved']);
 
+    // Dim cans round the edge of the ceiling, close enough to the walls to
+    // wash them: a bar's low, warm light, and the middle left to the table lamp
+    downlights(k, ROOM.h, [
+      [r.x0 + 1.5, r.zc - 4.5], [r.x0 + 1.5, r.zc + 4.5], [r.x1 - 1.5, r.zc - 4.5], [r.x1 - 1.5, r.zc + 4.5],
+      [-5, r.z0 - 1.7], [6.2, r.z0 - 1.7], [6.2, r.z1 + 1.7], [-2, r.zc + 1],
+    ], { color: '#ffc890', trim: '#1b1b1d', candela: 34, angle: 0.75 });
+
     // a cue rack on the right wall
     for (let i = 0; i < 5; i++) {
       const stick = new THREE.Mesh(k.track(new THREE.CylinderGeometry(0.008, 0.014, 1.45, 8)), k.color('#c9a06a', { roughness: 0.5 }));
@@ -2412,6 +2465,9 @@ const DRESS: Record<string, (k: Kit) => void | DoorControls> = {
     }
     const glass = k.track(new THREE.MeshStandardMaterial({ color: '#dff2f5', transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false }));
     k.box([5.1, 3.5, 4.6], [3.6, BASE + 1.75, r.zc - 1], glass);
+    // The hall's light: a grid of downlights, wide enough to wash the walls
+    downlights(k, ROOM.h, [-6.5, 0, 6.5].flatMap((x) => [-6.5, 0, 6.5].map((z) => [x, r.zc + z] as [number, number])),
+      { color: '#ffe6c4', trim: '#efe6d4', candela: 52, angle: 0.88 });
     // a warm museum spot over the case
     const spot = new THREE.SpotLight('#fff0dc', 30, 9, 0.7, 0.6, 1.4);
     spot.position.set(2.2, ROOM.h - 0.3, r.zc + 1.5);

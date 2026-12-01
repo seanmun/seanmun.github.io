@@ -74,7 +74,7 @@ export function buildDesk(k: DeskKit) {
   // ---------- the four pieces ----------
   // GitHub, LinkedIn and AI Philosophy are Sean's own designs, made into
   // models with Meshy: the Octocat in a ring and the LinkedIn plaque, each
-  // on a carved pedestal, and a bust of Sean on a base cut with PHILOSOPHY.
+  // on a carved pedestal, and a marble bust of Sean in his glasses for the philosophy.
   // The résumé is an ancient scroll on a marble stand (Meshy too). Each is
   // stood on the desk at the same height, whatever size its model came in.
   const HEIGHT = 0.6;

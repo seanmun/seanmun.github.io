@@ -51,7 +51,7 @@ RANGE = 8.0
 data = json.load(open(src))
 name = data['name']
 room, T, sun_dir = data['room'], data['wallT'], data['sun']
-CFG = {'sun': 6.5, 'sky': 1.2, 'lights': 1.0, 'size': 1024, 'knee': 0.8, 'peak': 1.6, 'desaturate': 0.4}
+CFG = {'sun': 6.5, 'sky': 1.2, 'lights': 1.0, 'size': 1024, 'knee': 0.8, 'peak': 1.6, 'desaturate': 0.4, 'soft': 0.12}
 CFG.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rooms.json'))).get(name, {}))
 for key in list(CFG):  # e.g. SKY=3 on the command line, to try a value
     if key.upper() in os.environ and not isinstance(CFG[key], list):
@@ -261,7 +261,7 @@ for i, l in enumerate(data.get('lights', [])):
     ld = bpy.data.lights.new(f'light{i}', kind)
     ld.energy = l['intensity'] * 4 * math.pi ** 2 * float(CFG['lights'])
     ld.color = l['color']
-    ld.shadow_soft_size = 0.12
+    ld.shadow_soft_size = float(CFG['soft'])  # the lamp's radius: bigger, softer shadows
     lob = bpy.data.objects.new(f'light{i}', ld)
     lob.location = B(*l['pos'])
     if kind == 'SPOT':

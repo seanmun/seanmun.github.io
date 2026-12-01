@@ -114,6 +114,7 @@ const [url, space = 'salon', out = 'room.json', walk = '12'] = process.argv.slic
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, reach = Math.hypot(x1 - x0, z0 - z1) / 2 + 30;
     scene.traverse((o) => {
       if (!(o.isPointLight || o.isSpotLight) || !o.visible || !(o.intensity > 0)) return;
+      if (o.userData.fill) return; // a stand-in lamp: lights the room's objects live, not its walls
       const p = o.getWorldPosition(o.position.clone());
       if (Math.hypot(p.x - cx, p.z - cz) > reach) return;
       const l = { kind: o.isSpotLight ? 'spot' : 'point', pos: p.toArray(), color: [o.color.r, o.color.g, o.color.b], intensity: o.intensity, distance: o.distance };

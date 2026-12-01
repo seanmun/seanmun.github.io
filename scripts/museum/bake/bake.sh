@@ -3,7 +3,7 @@
 #
 #   scripts/museum/bake/bake.sh <space> [museum url] [samples]
 #
-# <space> is lobby, gallery or salon (see rooms.json for each one's light
+# <space> is lobby, gallery, salon or a room's slug (see rooms.json for each one's light
 # balance). Exports the space from the running museum (the dev server, by
 # default), bakes it in Blender, and installs the results in
 # public/media/museum/bake/: the light map as WebP (and a half-size copy for
@@ -19,7 +19,7 @@ WORK=${BAKE_WORK:-${TMPDIR:-/tmp}/museum-bake}
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
 OUT="$ROOT/public/media/museum/bake"
 mkdir -p "$WORK" "$OUT"
-node "$HERE/dump.js" "$URL" "$SPACE" "$WORK/$SPACE.json"
+node "$HERE/dump.js" "$URL" "$SPACE" "$WORK/$SPACE.json" ${WALK:-12}
 "$BLENDER" -b -P "$HERE/bake_room.py" -- "$WORK/$SPACE.json" "$WORK/out" "$SAMPLES" 2>&1 | grep -E "^baking|median|WARNING|Error|Traceback|^baked|probe:" || true
 SIZE=$(node -e "console.log(require('$WORK/out/$SPACE-bake.json').size)")
 cwebp -quiet -lossless "$WORK/out/$SPACE-light.png" -o "$OUT/$SPACE-light.webp"
