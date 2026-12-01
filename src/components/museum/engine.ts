@@ -26,6 +26,7 @@ import { createPost } from './post';
 import { tronGrid } from './tron';
 import { bakedLight } from './bake';
 import { buildDesk } from './desk';
+import { buildSpeakers } from './speakers';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as T from './textures';
 import {
@@ -569,6 +570,8 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   // fogRange: [near, far]; rooms keep the building's default
   // the MNS grid runs from the room's back left corner
   const MNS_GRID = ((r) => [r.x0, r.z1 + WALL_T / 2] as [number, number])(roomBounds(ROOM_SLUGS.indexOf('money-never-sleeps')));
+  const officeTiles = track(T.ceilingTiles());
+  const officeCeiling = std(officeTiles, 1.2, { roughness: 0.95, emissive: '#ffffff', emissiveMap: officeTiles, emissiveIntensity: 0.3 });
   const roomStyle: Record<string, { wall: Mat; floor: Mat | null; ceil: Mat; fog: string; fogRange?: [number, number] }> = {
     // A Haussmann salon: warm white plaster, oak chevrons (see haussmann.ts)
     'kinetic-email': { wall: std(track(T.plaster('#eee8dc', 21)), 4, { roughness: 0.92 }), floor: std(track(T.parquet()), 2.1, { roughness: 0.3 }), ceil: own(M.ceiling),
@@ -579,7 +582,10 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       wall: tronGrid(std(track(T.grain('#0c0f17', 7, 0.05)), 4, { roughness: 0.55, metalness: 0.15 }), { fadeTo: ROOM.h, origin: MNS_GRID }),
       floor: tronGrid(std(track(T.grain('#121216', 12, 0.05)), 3, { roughness: 0.4 }), { origin: MNS_GRID }),
       ceil: std(track(T.grain('#07090e', 8, 0.04)), 4), fog: '#0a0a0f' },
-    outlooksucks: { wall: std(track(T.grain('#cbc3ae', 9)), 4), floor: std(track(T.grain('#56606b', 10, 0.18)), 2), ceil: std(track(T.grain('#ecebe6', 11)), 4), fog: '#c9c4b5' },
+    // (the office's lights shine down, so nothing lights its ceiling: the
+    // tiles carry a little glow of their own, standing in for the light
+    // that comes back up off the floor and the walls)
+    outlooksucks: { wall: std(track(T.grain('#cbc3ae', 9)), 4), floor: std(track(T.grain('#56606b', 10, 0.18)), 2), ceil: officeCeiling, fog: '#c9c4b5' },
     // Outdoors: "wall" is the building's back face, seen from the course;
     // the fog is a blue daylight haze that hides where the world ends
     'buddy-cup': { wall: M.concrete, floor: null, ceil: M.ceiling, fog: '#c3d0da', fogRange: [32, 185] },
@@ -691,9 +697,12 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
 
     // Room light
     // (×1.5 since the rooms grew from 14 to 18 m: the walls are further from it)
-    const lamp = new THREE.PointLight('#fff1dc', 1.5 * (slug === 'rocket-pool-tour' ? 14 : slug === 'money-never-sleeps' ? 9 : 26), 0, 1.6);
-    lamp.position.set(0, salon ? SALON.chandelier.y + 0.2 : r.h - 0.6, r.zc);
-    scene.add(lamp);
+    // (the office has none: its light comes from the fittings in its ceiling)
+    if (slug !== 'outlooksucks') {
+      const lamp = new THREE.PointLight('#fff1dc', 1.5 * (slug === 'rocket-pool-tour' ? 14 : slug === 'money-never-sleeps' ? 9 : 26), 0, 1.6);
+      lamp.position.set(0, salon ? SALON.chandelier.y + 0.2 : r.h - 0.6, r.zc);
+      scene.add(lamp);
+    }
 
     // The screen on the left wall, and the placard to its right
     const screenZ = r.zc + 0.4;
@@ -740,6 +749,9 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     if (salon && !noBake) bakedLight({ name: 'salon', room: r, wallT: WALL_T, shell: [style.wall, style.floor ?? M.polished, style.ceil], scene, mobile, track, pmrem,
       gain: mobile ? 1.08 : 1.35 }); // phones render at a brighter exposure
   });
+
+  // The speakers the music plays from, one pair to a space (speakers.ts)
+  buildSpeakers({ scene, track });
 
   // ---------- art ----------
 
@@ -1217,6 +1229,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   const fogTarget = new THREE.Color();
   const lean = new THREE.Vector3();
   let scroll = 0;
+  let peek: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null; // ?bake tools: see __museumBake.view
   let held: number | null = null; // ?bake tools: stand at this point of the walk, whatever the scroll
   const pointer = new THREE.Vector2();
   const pointerSmooth = new THREE.Vector2();
@@ -1622,6 +1635,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       pitch -= pointerSmooth.y * 0.04;
     }
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    if (peek) { camera.position.copy(peek.pos); camera.lookAt(peek.look); }
     sky.position.copy(camera.position);
     if (sunDirty > 0) { sun.shadow.needsUpdate = true; sunDirty--; }
     if (!reduceMotion) sPivot.rotation.y = t * 0.25;
@@ -1723,6 +1737,8 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     (window as unknown as { __museumBake?: unknown }).__museumBake = {
       scene, wallT: WALL_T, sun: SUN_DIR.toArray(),
       hold: (at: number | null) => { held = at; },
+      // stand anywhere and look at anything, to check a view no stop has
+      view: (pos: V3 | null, look?: V3) => { peek = pos && look ? { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...look) } : null; },
       cam: () => camera.position.toArray(),
       dir: () => camera.getWorldDirection(new THREE.Vector3()).toArray(),
       walk: () => ({ pts: walkPts.map((p) => p.toArray()), len: walkLen, stops: stopLen, ids: stations.map((st) => st.id) }),
@@ -2105,11 +2121,48 @@ const DRESS: Record<string, (k: Kit) => void | DoorControls> = {
       m.rotation.y = Math.PI - 0.35; // pushed back from the desk, swung a little toward the doorway
       k.scene.add(m);
     });
-    // fluorescent drop-ceiling panels
-    const glow = k.track(new THREE.MeshBasicMaterial({ color: '#f4f8ff', toneMapped: false }));
-    for (const x of [-3, 3]) for (const z of [-3.5, 0, 3.5]) {
-      const p = k.plane(1.2, 0.6, glow, [x, ROOM.h - 0.02, r.zc + z]);
-      p.rotation.x = Math.PI / 2;
+    // The ceiling lights, and the room's light: six fluorescent troffers, each
+    // one tile wide and two long, two bare tubes in a white pan. Each sits
+    // exactly in the ceiling's grid (0.6 m tiles from the world's origin) and
+    // throws its own light down, so the floor is brightest under them and the
+    // walls take the scallops an office has.
+    {
+      const pan = k.color('#f1f1ec', { roughness: 0.55 });
+      const frame = k.color('#dcdcd6', { roughness: 0.5, metalness: 0.2 });
+      const cap = k.color('#8f9094', { roughness: 0.5 });
+      const tube = k.track(new THREE.MeshBasicMaterial({ color: new THREE.Color('#f3f7ff').multiplyScalar(2.2), toneMapped: false }));
+      const tubeGeo = k.track(new THREE.CylinderGeometry(0.019, 0.019, 1.06, 12).rotateZ(Math.PI / 2));
+      const Y = ROOM.h, W = 1.2, D = 0.6;
+      const rows = [-3.6, 0, 3.6].map((dz) => r.zc - 0.3 + dz);
+      for (const z of rows) {
+        for (const x of [-3, 3]) {
+          const g = new THREE.Group();
+          g.position.set(x, Y, z);
+          k.scene.add(g);
+          // the pan, lit by its own tubes, inside a rim that hangs just below the tiles
+          k.box([W - 0.06, 0.012, D - 0.06], [0, -0.006, 0], k.track(new THREE.MeshBasicMaterial({ color: '#e9eef5', toneMapped: false })), g);
+          k.box([W, 0.05, 0.03], [0, -0.025, -D / 2 + 0.015], frame, g);
+          k.box([W, 0.05, 0.03], [0, -0.025, D / 2 - 0.015], frame, g);
+          k.box([0.03, 0.05, D - 0.06], [-W / 2 + 0.015, -0.025, 0], frame, g);
+          k.box([0.03, 0.05, D - 0.06], [W / 2 - 0.015, -0.025, 0], frame, g);
+          // the ballast cover down the middle, a tube either side of it
+          k.box([W - 0.06, 0.03, 0.09], [0, -0.02, 0], pan, g);
+          for (const dz of [-0.15, 0.15]) {
+            const t = new THREE.Mesh(tubeGeo, tube);
+            t.position.set(0, -0.048, dz);
+            g.add(t);
+            for (const sx of [-1, 1]) k.box([0.03, 0.045, 0.05], [sx * 0.545, -0.035, dz], cap, g);
+          }
+        }
+        // Phones light a row with one lamp between its two fittings (they
+        // only carry four spots at a time: see the light pool)
+        for (const x of k.mobile ? [0] : [-3, 3]) {
+          const lamp = new THREE.SpotLight('#f1f6ff', k.mobile ? 80 : 46, 0, 1.36, 1, 1.6);
+          lamp.position.set(x, Y - 0.08, z);
+          lamp.target.position.set(x, 0, z);
+          k.scene.add(lamp, lamp.target);
+        }
+      }
     }
   },
 

@@ -319,6 +319,62 @@ export function roomBounds(index: number) {
   return { x0: -ROOM.width / 2, x1: ROOM.width / 2, z0, z1, zc: (z0 + z1) / 2, h: ROOM_SLUGS[index] === 'kinetic-email' ? SALON.h : ROOM.h };
 }
 
+// ---------- speakers ----------
+// The music plays from a pair of speakers in each space, and each pair is
+// a real thing in the room, of a kind that belongs there. One list, read by
+// the sound (acoustics.ts: where each channel comes from) and by the scene
+// (speakers.ts: what stands there), so what you hear is what you see.
+// The first of a pair plays the left channel.
+export type SpeakerKind =
+  | 'column' // lobby: slim line arrays on the concrete, either side of the door
+  | 'monitor' // gallery: small white boxes on arms, between the prints
+  | 'cabinet' // salon: walnut hi-fi cabinets on legs, flanking the fireplace
+  | 'horn' // the court: arena horns under the ribbon board
+  | 'ceiling' // the office: round grilles in the ceiling tiles
+  | 'wedge' // pool hall: black bar-room boxes up in the corners
+  | 'pendant' // natural history hall: bronze cans hung over the floor
+  | 'weather'; // the course: white outdoor horns on the clubhouse wall
+export interface Speaker {
+  kind: SpeakerKind;
+  at: V3; // the middle of its grille: where the sound leaves it
+  aim: V3; // the point it faces
+  mount?: V3; // where its arm meets the wall, or its cord the ceiling
+}
+
+const FACE = 0.2; // a cross wall's face stands this far into the room (half its thickness)
+function speakerPlan(): Record<string, [Speaker, Speaker]> {
+  const room = (slug: (typeof ROOM_SLUGS)[number]) => roomBounds(ROOM_SLUGS.indexOf(slug));
+  // A pair mirrored about the room's centre line; x is the right-hand one's
+  const mirrored = (kind: SpeakerKind, at: V3, aim: V3, mount?: V3): [Speaker, Speaker] => [
+    { kind, at: [-at[0], at[1], at[2]], aim: [-aim[0], aim[1], aim[2]], mount: mount && [-mount[0], mount[1], mount[2]] },
+    { kind, at, aim, mount },
+  ];
+  const salon = room('kinetic-email'), court = room('money-never-sleeps'), office = room('outlooksucks'),
+    hall = room('rocket-pool-tour'), diet = room('human-diet');
+  const lobbyWall = LOBBY.z1 + FACE, galleryZ = [-30.5, -33.3]; // the gaps between prints, left wall and right
+  const fire = salon.zc + 0.4; // the fireplace, under the room's screen
+  const back = COURSE.z0 - FACE; // the building's back wall, from outside
+  return {
+    lobby: mirrored('column', [4.5, 3.3, lobbyWall + 0.14], [4.5, 3.3, 0]),
+    gallery: [
+      { kind: 'monitor', at: [GALLERY.x0 + 0.42, 3.7, galleryZ[0]], aim: [0, 1.7, galleryZ[0]], mount: [GALLERY.x0, 3.85, galleryZ[0]] },
+      { kind: 'monitor', at: [GALLERY.x1 - 0.42, 3.7, galleryZ[1]], aim: [0, 1.7, galleryZ[1]], mount: [GALLERY.x1, 3.85, galleryZ[1]] },
+    ],
+    // Facing the film over the fireplace, the left channel is on your left
+    'kinetic-email': [
+      { kind: 'cabinet', at: [salon.x0 + 0.5, 0.68, fire + 1.95], aim: [0, 0.68, fire + 1.95] },
+      { kind: 'cabinet', at: [salon.x0 + 0.5, 0.68, fire - 1.95], aim: [0, 0.68, fire - 1.95] },
+    ],
+    'money-never-sleeps': mirrored('horn', [6.7, 4.05, court.z1 + FACE + 0.8], [2.2, 1.7, court.zc], [6.7, 4.25, court.z1 + FACE]),
+    // one tile each, in line with the middle row of lights
+    outlooksucks: mirrored('ceiling', [5.7, office.h - 0.012, office.zc - 0.3], [5.7, 0, office.zc - 0.3]),
+    'rocket-pool-tour': mirrored('wedge', [8.2, 4.3, hall.z1 + FACE + 0.62], [3, 1.5, hall.zc], [8.2, 4.5, hall.z1 + FACE]),
+    'human-diet': mirrored('pendant', [4, 4.1, diet.zc + 2.6], [4, 0, diet.zc + 2.6], [4, diet.h, diet.zc + 2.6]),
+    course: mirrored('weather', [7, 4.5, back - 0.75], [3, 1.7, back - 14], [7, 4.7, back]),
+  };
+}
+export const SPEAKERS = speakerPlan();
+
 // Wall pieces in the gallery. side -1 hangs on the left wall, 1 on the right.
 export interface GalleryPiece {
   id: string;

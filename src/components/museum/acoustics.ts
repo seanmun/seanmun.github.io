@@ -1,12 +1,12 @@
 // File: src/components/museum/acoustics.ts
-// Purpose: The museum's sound, as a place. The music comes out of a pair of
-// speakers on the wall of whichever room you are in, heard from where the
+// Purpose: The museum's sound, as a place. The music comes out of the pair of
+// speakers that stands in whichever room you are in (layout.ts), heard from where the
 // camera stands and the way it faces, and each room answers with its own
 // reverb. The reverb is not a preset: its length comes from the room's
 // real size and what it is made of (Sabine's formula), and its first
 // echoes from how far away the walls are.
 
-import { COURSE, GALLERY, LOBBY, ROOM_SLUGS, VAULT, roomBounds, vaultPoint, type V3 } from './layout';
+import { GALLERY, LOBBY, ROOM_SLUGS, SPEAKERS, VAULT, roomBounds, vaultPoint, type V3 } from './layout';
 
 const SOUND_SPEED = 343; // m/s
 // A bare concrete hall rings for five seconds, which turns music to mud:
@@ -30,15 +30,10 @@ interface Space {
   muffle?: number; // Hz: a low-pass on everything, for the bunker underground
 }
 
-function indoor(id: string, b: { x0: number; x1: number; z0: number; z1: number; h: number }, absorb: number, damp: number, mid = false): Space {
-  const y = Math.min(b.h - 1, 4.6);
-  // Up on the far wall, a pair either side; in the long gallery, half way down
-  const z = mid ? (b.z0 + b.z1) / 2 : b.z1 + 1.2;
-  const inset = mid ? 0.6 : 3;
-  return {
-    id, w: b.x1 - b.x0, l: b.z0 - b.z1, h: b.h, absorb, damp,
-    speakers: [[b.x0 + inset, y, z], [b.x1 - inset, y, z]],
-  };
+// A room and the pair of speakers standing in it (layout.ts)
+function indoor(id: string, b: { x0: number; x1: number; z0: number; z1: number; h: number }, absorb: number, damp: number): Space {
+  const [left, right] = SPEAKERS[id];
+  return { id, w: b.x1 - b.x0, l: b.z0 - b.z1, h: b.h, absorb, damp, speakers: [left.at, right.at] };
 }
 
 // What each room is made of, as the share of sound its surfaces absorb
@@ -53,14 +48,14 @@ const ROOM_SURFACES: Record<string, [absorb: number, damp: number]> = {
 // In walking order, front door to back
 const INDOORS: Space[] = [
   indoor('lobby', LOBBY, 0.09, 0.2), // raw concrete and skylights
-  indoor('gallery', GALLERY, 0.14, 0.3, true), // plaster and a hard floor
+  indoor('gallery', GALLERY, 0.14, 0.3), // plaster and a hard floor
   ...ROOM_SLUGS.slice(0, -1).map((slug, i) => indoor(slug, roomBounds(i), ...ROOM_SURFACES[slug])),
 ];
 // The course: the speakers are on the museum's back wall, so the music
 // falls behind you as you walk out onto the grass. Nothing to echo off.
 const OUTDOORS: Space = {
   id: 'course', w: 60, l: 60, h: 30, absorb: 1, damp: 0, outdoors: true,
-  speakers: [[-7, 5.5, COURSE.z0 - 0.6], [7, 5.5, COURSE.z0 - 0.6]],
+  speakers: [SPEAKERS.course[0].at, SPEAKERS.course[1].at],
 };
 // The bunker under the bunker: a tight concrete corridor, with the music
 // coming down the hatch

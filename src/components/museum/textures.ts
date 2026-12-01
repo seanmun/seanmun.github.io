@@ -173,6 +173,67 @@ export function grain(base: string, seed = 5, amount = 0.08) {
   return finish(c);
 }
 
+// A dropped office ceiling: mineral-fibre tiles, 0.6 m square, in a white
+// T-bar grid. Tile: 1.2 m (two tiles each way), laid from the world's
+// origin, so a fitting 0.6 m wide can sit exactly in a tile.
+export function ceilingTiles(seed = 11) {
+  const S = 512, H = S / 2;
+  const [c, ctx] = canvas(S, S);
+  const r = rng(seed);
+  ctx.fillStyle = '#e9e8e2';
+  ctx.fillRect(0, 0, S, S);
+  blotches(ctx, S, S, r, 24, 0.04);
+  // the tiles' pinholes and fissures
+  for (let i = 0; i < 5200; i++) {
+    ctx.fillStyle = `rgba(70,66,58,${0.12 + r() * 0.3})`;
+    const fissure = r() > 0.86;
+    ctx.fillRect(r() * S, r() * S, fissure ? 3 + r() * 7 : 1.5, 1.5);
+  }
+  for (const at of [0, H]) {
+    // each bar of the grid, a shadow line along both its edges
+    ctx.fillStyle = 'rgba(40,38,34,0.35)';
+    ctx.fillRect(at - 7, 0, 14, S); ctx.fillRect(0, at - 7, S, 14);
+    ctx.fillRect(at - 7 + S, 0, 14, S); ctx.fillRect(0, at - 7 + S, S, 14);
+  }
+  for (const at of [0, H, S]) {
+    ctx.fillStyle = '#f7f6f2';
+    ctx.fillRect(at - 5, 0, 10, S); ctx.fillRect(0, at - 5, S, 10);
+  }
+  return finish(c);
+}
+
+// A speaker grille: rows of punched holes, staggered. White with dark
+// holes, so the material's colour tints it. One tile is 16 holes across.
+export function perforated() {
+  const S = 256, N = 16, step = S / N;
+  const [c, ctx] = canvas(S, S);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = '#16161a';
+  for (let j = 0; j < N; j++) for (let i = -1; i <= N; i++) {
+    ctx.beginPath();
+    ctx.arc((i + (j % 2 ? 0.5 : 0) + 0.25) * step, (j + 0.5) * step, step * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return finish(c);
+}
+
+// Speaker cloth: a coarse weave, light threads over dark, to be tinted
+export function weave() {
+  const S = 256;
+  const [c, ctx] = canvas(S, S);
+  const r = rng(53);
+  ctx.fillStyle = '#b9b9b9';
+  ctx.fillRect(0, 0, S, S);
+  for (let y = 0; y < S; y += 4) for (let x = 0; x < S; x += 4) {
+    const over = ((x + y) / 4) % 2 === 0;
+    const v = (over ? 235 : 150) + (r() - 0.5) * 40;
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, 3, 3);
+  }
+  return finish(c);
+}
+
 // Maple planks with a half court painted on. Maps once across a 14m floor,
 // so it is not a repeating texture. basketX: the basket's offset from the
 // floor's center, in meters (the key sits under it, at the canvas top).
