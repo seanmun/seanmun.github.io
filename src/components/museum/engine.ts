@@ -894,6 +894,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
         m.busy = false;
         m.onLoad(root, g.animations);
         m.root = root;
+        sunDirty = Math.max(sunDirty, 3); // it may stand in the sun: redraw the sun's shadow
         if (!m.want) { freeModel(root); m.root = null; } // left the room while it loaded
       });
     }, undefined, () => { m.busy = false; });
@@ -921,14 +922,14 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   };
   // Desktop keeps every model once it has it, but doesn't hold the door for
   // the rooms': the loading screen waits for the lobby and the gallery only,
-  // then the rooms' models come in behind it, two at a time, the nearest
+  // while the rooms' models come in alongside and behind it, two at a time, the nearest
   // room to the visitor first (so jumping to a far room brings its own
   // forward). The baking tools need the whole building at once.
   let backfilling = !mobile && !dumping;
   const tries = new Map<RoomModel, number>();
   if (dumping && !mobile) for (const m of roomModels) { m.want = true; loadModel(m, gltf); }
   const backfill = (s: number) => {
-    if (!backfilling || !allLoaded) return;
+    if (!backfilling) return;
     let busy = 0, next: RoomModel | null = null, nextD = Infinity;
     for (const m of roomModels) {
       if (m.busy) { busy++; continue; }
@@ -942,7 +943,6 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     next.want = true;
     tries.set(next, (tries.get(next) ?? 0) + 1);
     loadModel(next, lazyGltf);
-    sunDirty = Math.max(sunDirty, 30);
   };
   // Phones' posters: load from 3 stops ahead, free 4.5 stops past, and
   // free once the screen's video is showing
@@ -1705,21 +1705,24 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       }
     });
   }
-  // Phones: a fixed pool of lights follows the visitor. three.js lights
+  // A fixed pool of lights follows the visitor (a few more on desktop; lights
+  // that cast shadows are left out of it and stay as they are; the baking
+  // tools see every light). three.js lights
   // every pixel with every light in the scene (26 point and spot lights,
   // most of them rooms away), which is what made phones run hot and
   // stutter. Instead, the originals stay as invisible markers and a few
   // pool lights take on the nearest ones' settings each frame. The pool's
   // size never changes, so no shader is ever recompiled for it.
-  const lightPool = mobile ? (() => {
+  const lightPool = !dumping ? (() => {
     const points: THREE.PointLight[] = [], spots: THREE.SpotLight[] = [];
     scene.traverse((o) => {
+      if ((o as THREE.Light).castShadow) return; // a light that casts shadows stays as it is
       if ((o as THREE.SpotLight).isSpotLight) spots.push(o as THREE.SpotLight);
       else if ((o as THREE.PointLight).isPointLight) points.push(o as THREE.PointLight);
     });
     for (const l of [...points, ...spots]) l.visible = false;
-    const poolP = Array.from({ length: 6 }, () => new THREE.PointLight('#fff', 0));
-    const poolS = Array.from({ length: 4 }, () => new THREE.SpotLight('#fff', 0));
+    const poolP = Array.from({ length: mobile ? 6 : 8 }, () => new THREE.PointLight('#fff', 0));
+    const poolS = Array.from({ length: mobile ? 4 : 5 }, () => new THREE.SpotLight('#fff', 0));
     for (const l of poolP) scene.add(l);
     for (const l of poolS) scene.add(l, l.target);
     const at = new THREE.Vector3();
@@ -2224,15 +2227,22 @@ const DRESS: Record<string, (k: Kit) => void | DoorControls> = {
             for (const sx of [-1, 1]) k.box([0.03, 0.045, 0.05], [sx * 0.545, -0.035, dz], cap, g);
           }
         }
-        // Phones light a row with one lamp between its two fittings (they
-        // only carry four spots at a time: see the light pool)
-        for (const x of k.mobile ? [0] : [-3, 3]) {
-          const lamp = new THREE.SpotLight('#f1f6ff', k.mobile ? 80 : 46, 0, 1.4, 0.4, 1.6);
+        // Each fitting's light is baked into the room, not run live: six more
+        // spotlights were a cost every pixel in the building paid
+        for (const x of [-3, 3]) {
+          const lamp = new THREE.SpotLight('#f1f6ff', 46, 0, 1.4, 0.4, 1.6);
           lamp.position.set(x, Y - 0.08, z);
           lamp.target.position.set(x, 0, z);
-          k.scene.add(lamp, lamp.target);
+          k.bakeLight(lamp);
         }
       }
+      // One live lamp for the things in the room (the desk, the computer, the
+      // chair), shining down from the middle of the ceiling; the bake leaves it out
+      const fill = new THREE.SpotLight('#f1f6ff', 150, 0, 1.45, 0.3, 1.6);
+      fill.position.set(0, Y - 0.3, r.zc);
+      fill.target.position.set(0, 0, r.zc);
+      fill.userData.fill = true;
+      k.scene.add(fill, fill.target);
     }
   },
 
