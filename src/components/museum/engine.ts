@@ -1193,6 +1193,11 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   // the route is rebuilt when the screen changes shape
   const n = stations.length;
   const view = (s: Station, narrow: boolean) => (narrow && s.narrow) || s;
+  const smooth = (a: number, b: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)); // to [-π, π]
   let P: THREE.Vector3[] = [];
   // The walk, as a line of closely spaced points: walkPts[k] is walkLen[k]
   // meters along it, and stop i stands stopLen[i] meters along
@@ -1203,6 +1208,12 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   // Legs that go through a doorway: partway (at `e` of the leg) the visitor
   // faces the way they're walking, then turns to the next stop's view
   let doorTurn: ({ e: number; yaw: number } | null)[] = [];
+  // The fastest each stretch of each leg may be walked, in stops a second:
+  // no quicker than MAX_SPEED over the ground, and no quicker than the turn
+  // there (or just ahead or behind) can be made at MAX_TURN. A long leg
+  // takes longer; it doesn't go faster
+  const MAX_SPEED = 5, MAX_TURN = THREE.MathUtils.degToRad(45), CAPS = 48;
+  let legCap: number[][] = [];
   const buildRoute = (narrow: boolean) => {
     P = stations.map((s) => new THREE.Vector3(...view(s, narrow).pos));
     // One smooth curve through every stop, by way of the doorways between
@@ -1244,6 +1255,11 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       const d = pts[k1].clone().sub(pts[Math.max(k - 1, at[i])]);
       return { e: Math.min(0.85, Math.max(0.15, e)), yaw: Math.atan2(-d.x, -d.z) };
     });
+    legCap = doorTurn.map((_, i) => {
+      const pace = MAX_SPEED / Math.max(0.5, stopLen[i + 1] - stopLen[i]);
+      const swing = Array.from({ length: CAPS }, (_, j) => Math.abs(wrap(yawAt(i, (j + 1) / CAPS) - yawAt(i, j / CAPS))) * CAPS);
+      return swing.map((_, j) => Math.min(pace, MAX_TURN / Math.max(1e-3, ...swing.slice(Math.max(0, j - 5), j + 6))));
+    });
   };
   buildRoute(false);
   const fogColors = stations.map((s) => new THREE.Color(s.fog ?? (s.slug ? roomStyle[s.slug]?.fog ?? '#d9d5ce' : '#d9d5ce')));
@@ -1259,6 +1275,7 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   // The camera's springs (see tick): rates in 1/s. The walk settles in
   // about 2 s; the view trails the walk's heading by a fraction of a second
   const SPRING_POS = 2.4, SPRING_TURN = 5;
+  let walkCap = 1; // the pace allowed just now, eased from leg to leg
   let walked = -1, walkVel = 0; // how far along the walk the visitor is, in stops (-1: not placed yet)
   const leanNow = new THREE.Vector3();
   let yawVel = 0, pitchVel = 0;
@@ -1274,11 +1291,6 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   const pointer = new THREE.Vector2();
   const pointerSmooth = new THREE.Vector2();
 
-  const smooth = (a: number, b: number, x: number) => {
-    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  };
-  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)); // to [-π, π]
 
   // The point d meters along the walk
   function walkAt(d: number, out: THREE.Vector3) {
@@ -1304,12 +1316,16 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
     const i = Math.min(n - 2, Math.max(0, Math.floor(w)));
     const e = Math.min(1, Math.max(0, w - i));
     walkAt(stopLen[i] + e * (stopLen[i + 1] - stopLen[i]), targetPos);
+    targetYaw = yawAt(i, e);
+    targetPitch = heading[i].pitch + (heading[i + 1].pitch - heading[i].pitch) * e;
+  }
+  // Which way the visitor faces, e of the way along leg i
+  function yawAt(i: number, e: number) {
     const a = heading[i], b = heading[i + 1];
     const turn = doorTurn[i];
-    if (!turn) targetYaw = a.yaw + wrap(b.yaw - a.yaw) * e;
-    else if (e < turn.e) targetYaw = a.yaw + wrap(turn.yaw - a.yaw) * smooth(0, turn.e, e);
-    else targetYaw = turn.yaw + wrap(b.yaw - turn.yaw) * smooth(turn.e, 1, e);
-    targetPitch = a.pitch + (b.pitch - a.pitch) * e;
+    if (!turn) return a.yaw + wrap(b.yaw - a.yaw) * e;
+    if (e < turn.e) return a.yaw + wrap(turn.yaw - a.yaw) * smooth(0, turn.e, e);
+    return turn.yaw + wrap(b.yaw - turn.yaw) * smooth(turn.e, 1, e);
   }
   // The air at a scroll position, and the drift toward what you're looking at
   function airAt(s: number) {
@@ -1377,7 +1393,10 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
   function updatePanels(s: number) {
     for (const h of holos) {
       // On a narrow screen the panel's content shows in the bottom sheet instead
-      const vis = narrow ? 0 : Math.max(0, 1 - Math.abs(s - h.station) / 0.45);
+      // It lights only once the visitor has all but arrived (walked trails
+      // the scroll on a long leg; lit early, it shows through the wall from
+      // the room before), and goes out as soon as they scroll on
+      const vis = narrow ? 0 : Math.max(0, 1 - Math.max(Math.abs(s - h.station) / 0.45, Math.abs(walked - h.station) / 0.16));
       const on = vis > 0.5;
       if (on !== h.on) {
         h.on = on;
@@ -1623,7 +1642,14 @@ export function createMuseum(host: HTMLElement, opts: Options): MuseumHandle {
       } else {
         const steps = Math.ceil(dt / (1 / 120)), h = dt / steps;
         for (let i = 0; i < steps; i++) {
-          walkVel += ((want - walked) * SPRING_POS * SPRING_POS - 2 * SPRING_POS * walkVel) * h;
+          // the spring, held to the leg's pace and to a gentle start
+          // (it reaches that pace in about 0.7 s); it brakes freely
+          const leg = Math.min(n - 2, Math.max(0, Math.floor(walked)));
+          const cap = legCap[leg][Math.min(CAPS - 1, Math.max(0, Math.floor((walked - leg) * CAPS)))];
+          walkCap += (cap - walkCap) * (1 - Math.exp(-h * 5));
+          let acc = (want - walked) * SPRING_POS * SPRING_POS - 2 * SPRING_POS * walkVel;
+          if (acc * walkVel >= 0) acc = Math.sign(acc) * Math.min(Math.abs(acc), walkCap / 0.7);
+          walkVel = Math.min(walkCap, Math.max(-walkCap, walkVel + acc * h));
           walked += walkVel * h;
         }
       }
