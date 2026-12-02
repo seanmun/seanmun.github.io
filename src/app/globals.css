@@ -858,3 +858,52 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .museum-door-frame, .museum-door-leaf, .museum-door-lobby, .museum-door-cue { transition: none; }
 }
+
+/* ---------- the museum's loading screen: its front doors (museum/Doors.tsx) ---------- */
+.museum-doors {
+  position: fixed; inset: 0; z-index: 30; overflow: hidden;
+  perspective: 1400px;
+}
+.museum-doors.is-open { pointer-events: none; animation: museum-doors-clear 0.45s 1.25s both; }
+.museum-doors-leaf {
+  position: absolute; top: 0; bottom: 0; width: 50.05%; overflow: hidden;
+  /* board-formed concrete: the form-tie holes, and a little shade toward each edge */
+  background:
+    radial-gradient(circle, rgba(60, 56, 50, 0.55) 0 4.5px, transparent 5.5px) 0 0 / max(12.5vw, 96px) max(12.5vw, 96px),
+    linear-gradient(90deg, #8f8a81, #b9b4ab 30%, #b9b4ab 70%, #8f8a81);
+  transition: transform 1.5s cubic-bezier(0.62, 0, 0.2, 1), filter 1.5s;
+  will-change: transform;
+}
+.museum-doors-l { left: 0; transform-origin: left center; }
+.museum-doors-r { right: 0; transform-origin: right center; }
+/* The name runs across both leaves: each carries the whole word, twice its own width, and shows its half */
+.museum-doors-leaf span {
+  position: absolute; top: 36%; width: 200%; text-align: center; white-space: nowrap;
+  font-size: min(10.5vw, 112px); line-height: 1; font-weight: 900; color: #a59f95;
+  text-shadow: 0 0.045em 0 #7f7a71, 0 -0.015em 0 #d2cdc4;
+}
+.museum-doors-l span { left: 0; }
+.museum-doors-r span { right: 0; }
+.museum-doors-seam {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: calc(3px + var(--p) * 13px); height: calc(var(--p) * 100%);
+  background: #fff6dc;
+  box-shadow: 0 0 calc(12px + var(--p) * 60px) calc(var(--p) * 18px) rgba(255, 236, 190, 0.85);
+  transition: height 0.5s ease-out, width 0.5s ease-out, box-shadow 0.5s ease-out, opacity 0.4s;
+}
+.museum-doors-note {
+  position: absolute; left: 0; right: 0; bottom: 8%; padding: 0 16px; text-align: center; color: #2b2a28;
+  transition: opacity 0.35s;
+}
+.museum-doors-note p { font-size: 12px; letter-spacing: 0.4em; text-transform: uppercase; }
+.museum-doors-note a { display: inline-block; margin-top: 14px; font-size: 14px; text-decoration: underline; }
+.museum-doors.is-open .museum-doors-l { transform: rotateY(88deg); filter: brightness(0.65); }
+.museum-doors.is-open .museum-doors-r { transform: rotateY(-88deg); filter: brightness(0.65); }
+.museum-doors.is-open .museum-doors-seam,
+.museum-doors.is-open .museum-doors-note { opacity: 0; }
+@keyframes museum-doors-clear { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .museum-doors.is-open { animation: museum-doors-clear 0.5s both; }
+  .museum-doors.is-open .museum-doors-l, .museum-doors.is-open .museum-doors-r { transform: none; filter: none; }
+  .museum-doors-leaf, .museum-doors-seam { transition: none; }
+}

@@ -28,6 +28,7 @@ const MODAL_THEME = { theme: 'light' as const };
 const AT_KEY = 'museum:at';
 let crashChecked = false;
 import type { MuseumHandle } from './engine';
+import { MuseumDoors } from './Doors';
 import { MuseumSound, MusicCredit } from './Sound';
 
 export default function Museum({ projects, ordinals, tours }: { projects: MuseumProject[]; ordinals: string[]; tours: Record<string, PanelContent[]> }) {
@@ -411,21 +412,8 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
         </div>
       </div>
 
-      {/* Loading veil */}
-      {(loading || failed) && (
-        <div className="fixed inset-0 z-30 flex flex-col items-center justify-center bg-[#d9d5ce] transition-opacity">
-          <p className="text-xs uppercase tracking-[0.4em] text-[#3b3935]">
-            {failed ? 'This browser can’t open the museum' : 'Opening the museum'}
-          </p>
-          {failed ? (
-            <Link href="/" className="mt-4 underline text-sm">Go to the classic site</Link>
-          ) : (
-            <div className="mt-4 h-px w-48 bg-black/10 overflow-hidden">
-              <div className="h-full bg-black/60 transition-all" style={{ width: `${(progress.loaded / Math.max(1, progress.total)) * 100}%` }} />
-            </div>
-          )}
-        </div>
-      )}
+      {/* The loading screen: the front doors, which open when the lobby is ready */}
+      <MuseumDoors progress={progress.loaded / Math.max(1, progress.total)} ready={!loading} failed={failed} />
 
       {/* The placard */}
       {project && (
