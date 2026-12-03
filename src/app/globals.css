@@ -891,6 +891,14 @@ button:disabled {
   box-shadow: 0 0 calc(12px + var(--p) * 60px) calc(var(--p) * 18px) rgba(255, 236, 190, 0.85);
   transition: height 0.5s ease-out, width 0.5s ease-out, box-shadow 0.5s ease-out, opacity 0.4s;
 }
+/* Before any real progress: the seam creeps up on its own from the first paint, then waits */
+.museum-doors-creep {
+  width: 5px; height: 24%;
+  box-shadow: 0 0 22px 3px rgba(255, 236, 190, 0.85);
+  transition: opacity 0.4s;
+  animation: museum-doors-creep 6s cubic-bezier(0.15, 0.6, 0.3, 1) both;
+}
+@keyframes museum-doors-creep { from { height: 0; } }
 .museum-doors-note {
   position: absolute; left: 0; right: 0; bottom: 8%; padding: 0 16px; text-align: center; color: #2b2a28;
   transition: opacity 0.35s;
@@ -906,4 +914,5 @@ button:disabled {
   .museum-doors.is-open { animation: museum-doors-clear 0.5s both; }
   .museum-doors.is-open .museum-doors-l, .museum-doors.is-open .museum-doors-r { transform: none; filter: none; }
   .museum-doors-leaf, .museum-doors-seam { transition: none; }
+  .museum-doors-creep { animation: none; }
 }

@@ -28,10 +28,13 @@ const MODAL_THEME = { theme: 'light' as const };
 const AT_KEY = 'museum:at';
 let crashChecked = false;
 import type { MuseumHandle } from './engine';
-import { MuseumDoors } from './Doors';
+import type { DoorsState } from './Doors';
 import { MuseumSound, MusicCredit } from './Sound';
 
-export default function Museum({ projects, ordinals, tours }: { projects: MuseumProject[]; ordinals: string[]; tours: Record<string, PanelContent[]> }) {
+export default function Museum({ projects, ordinals, tours, onDoors }: {
+  projects: MuseumProject[]; ordinals: string[]; tours: Record<string, PanelContent[]>;
+  onDoors: (doors: DoorsState) => void; // the loading screen (the front doors) is drawn by MuseumClient, before this arrives
+}) {
   const stations = useMemo(() => buildStations(projects, tours), [projects, tours]);
   // One container per hologram panel: React renders into it, the engine
   // places it in the room
@@ -307,6 +310,9 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
   const project = placard ? projects.find((p) => p.slug === placard) : null;
   const sheetPanel = station.panel !== undefined && station.slug ? tours[station.slug]?.[station.panel] : undefined;
   const loading = progress.loaded < progress.total;
+  useEffect(() => {
+    onDoors({ progress: progress.loaded / Math.max(1, progress.total), ready: !loading, failed });
+  }, [onDoors, progress, loading, failed]);
 
   return (
     <div className="bg-[#d9d5ce] text-[#1d1c1a]">
@@ -412,8 +418,6 @@ export default function Museum({ projects, ordinals, tours }: { projects: Museum
         </div>
       </div>
 
-      {/* The loading screen: the front doors, which open when the lobby is ready */}
-      <MuseumDoors progress={progress.loaded / Math.max(1, progress.total)} ready={!loading} failed={failed} />
 
       {/* The placard */}
       {project && (
