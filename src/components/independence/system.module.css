@@ -1,0 +1,131 @@
+/* File: src/components/independence/system.module.css
+   Purpose: The look of Project Independence: a game "system" screen. Always
+   dark, whatever the site theme, with glowing bracketed windows. */
+
+.sys {
+  --sys: #46c8ff;
+  --ink: #d9f4ff;
+  --sub: #8fb7d0;
+  --good: #7ff0b0;
+  --warn: #ffb38a;
+  --hot: #ff5a6e;
+  --line: rgba(70, 200, 255, 0.22);
+  background: radial-gradient(120% 50% at 50% 0%, #10304d 0%, #0a1a2c 55%, #05080f 100%);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 16px 12px 20px;
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+@media (min-width: 768px) {
+  .sys { grid-template-columns: 1fr 1fr; padding: 20px; gap: 16px; }
+  .col { gap: 16px; }
+  .wide { grid-column: 1 / -1; }
+}
+
+.win {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgba(70, 200, 255, 0.55);
+  background: rgba(8, 24, 42, 0.78);
+  box-shadow: 0 0 18px rgba(70, 200, 255, 0.18), inset 0 0 22px rgba(70, 200, 255, 0.07);
+  padding: 12px;
+}
+.win::before, .win::after { content: ''; position: absolute; width: 10px; height: 10px; border: 2px solid var(--sys); pointer-events: none; }
+.win::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+.win::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+
+.tag { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sys); margin: 0; font-weight: 600; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sub { font-size: 13px; color: var(--sub); margin: 0; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alert { border: 1px solid var(--hot); background: rgba(255, 90, 110, 0.12); color: #ffd9de; padding: 10px 12px; font-weight: 600; margin: 0; }
+
+/* every control on the screen */
+.sys button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.sys button:focus-visible, .sys input:focus-visible, .sys select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.btn { border: 1px solid var(--sys) !important; padding: 0 14px !important; min-height: 44px; font-weight: 600; letter-spacing: 0.06em; color: var(--sys) !important; display: inline-flex; align-items: center; gap: 8px; }
+.btnFill { background: var(--sys) !important; color: #05121f !important; }
+.link { color: var(--sys) !important; font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
+.input { width: 100%; min-width: 0; background: rgba(5, 12, 22, 0.8); border: 1px solid rgba(70, 200, 255, 0.45); color: var(--ink); font: inherit; font-size: 16px; padding: 9px 10px; border-radius: 0; }
+.label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+
+/* status */
+.top { display: flex; gap: 12px; align-items: center; margin-top: 4px; }
+.rank { width: 62px; height: 62px; flex: none; display: grid; place-items: center; font-size: 36px; font-weight: 700; color: var(--sys); border: 2px solid var(--sys); transform: rotate(45deg); box-shadow: 0 0 16px rgba(70, 200, 255, 0.5); margin: 10px; }
+.rank b { transform: rotate(-45deg); }
+.name { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; margin: 0; }
+.bar { height: 8px; background: rgba(70, 200, 255, 0.15); margin-top: 6px; }
+.bar i { display: block; height: 100%; background: var(--sys); box-shadow: 0 0 10px var(--sys); transition: width 0.4s; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 10px 0 0; font-size: 14px; }
+.stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(70, 200, 255, 0.25); padding-bottom: 2px; }
+.stats dt { color: var(--ink); }
+.stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats em { font-style: normal; font-weight: 500; color: var(--good); font-size: 12px; margin-left: 4px; }
+
+/* quests */
+.list { list-style: none; margin: 6px 0 0; padding: 0; }
+.list > li { border-top: 1px solid var(--line); }
+.list > li:first-child { border-top: 0; }
+.line { display: flex; align-items: stretch; }
+.quest { flex: 1; min-width: 0; display: flex !important; align-items: center; gap: 10px; padding: 10px 0 !important; text-align: left; min-height: 56px; }
+.box { width: 22px; height: 22px; flex: none; border: 2px solid var(--sys); display: grid; place-items: center; color: #05121f; }
+.done .box { background: var(--sys); box-shadow: 0 0 10px var(--sys); }
+.skipped .box { border-style: dashed; color: var(--sub); }
+.title { display: block; font-size: 15px; font-weight: 600; }
+.done .title, .skipped .title { color: #7fa2b8; }
+.hint { display: block; font-size: 12.5px; color: var(--sub); }
+.xp { font-size: 13px; color: var(--sys); font-variant-numeric: tabular-nums; flex: none; }
+.more { width: 44px; flex: none; display: grid !important; place-items: center; color: var(--sub) !important; }
+.detail { display: grid; gap: 10px; padding: 0 0 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: 8px; }
+.warn { font-size: 12.5px; color: var(--warn); letter-spacing: 0.04em; margin: 6px 0 0; }
+.ok { color: var(--good); }
+.dim { opacity: 0.45; }
+
+/* yesterday's plan, leading today */
+.lead { margin: 8px 0 2px; padding: 8px 10px; border-left: 3px solid var(--sys); background: rgba(70, 200, 255, 0.08); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+
+/* results */
+.count { font-size: 26px; font-weight: 700; line-height: 1; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.plus { width: 44px; height: 44px; flex: none; align-self: center; border: 1px solid var(--sys) !important; color: var(--sys) !important; display: grid !important; place-items: center; box-shadow: 0 0 10px rgba(70, 200, 255, 0.25); }
+.plus:active { background: var(--sys); color: #05121f !important; }
+.result { flex: 1; min-width: 0; display: flex !important; align-items: center; gap: 10px; padding: 10px 0 !important; text-align: left; min-height: 60px; }
+.week { color: var(--good); }
+.recent { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.recent li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); min-height: 40px; }
+
+/* gate */
+.hp { height: 10px; background: rgba(255, 90, 110, 0.18); margin-top: 8px; }
+.hp i { display: block; height: 100%; background: var(--hot); box-shadow: 0 0 10px rgba(255, 90, 110, 0.7); transition: width 0.4s; }
+.big { font-size: 16px; font-weight: 700; margin: 0; }
+
+/* mission */
+.money { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.track { position: relative; margin-top: 10px; }
+.mark { position: absolute; top: -4px; width: 2px; height: 16px; background: #fff; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 0; font-size: 13px; }
+.trio dt { color: var(--sub); }
+.trio dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fields { display: grid; gap: 10px; margin-top: 8px; }
+
+/* history */
+.strip { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+@media (min-width: 768px) { .strip { grid-template-columns: repeat(14, 1fr); } }
+.dayBtn { width: 100%; display: flex !important; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0 !important; font-size: 11px; color: var(--sub) !important; }
+.dayBtn[aria-current] { background: rgba(70, 200, 255, 0.12); }
+.cell { width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid rgba(70, 200, 255, 0.35); font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cellFull { background: var(--sys); border-color: var(--sys); color: #05121f; box-shadow: 0 0 8px rgba(70, 200, 255, 0.6); }
+.cellRest { border-style: dashed; color: var(--sub); }
+
+/* the system speaking: a brief full-screen announcement */
+.flash { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(5, 12, 22, 0.82); font-size: 24px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sys, #46c8ff); text-shadow: 0 0 18px #46c8ff; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.flash small { display: block; margin-top: 8px; font-size: 14px; letter-spacing: 0.12em; color: #d9f4ff; text-shadow: none; }
+.flashOn { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar i, .hp i, .flash { transition: none; }
+}
