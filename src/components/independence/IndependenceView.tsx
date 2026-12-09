@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chakra_Petch } from 'next/font/google';
-import { Check, ChevronDown, Moon, Plus, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, Eye, EyeOff, Moon, Plus, RotateCcw } from 'lucide-react';
 import {
   addDays, bodyRecords, dayState, est1rm, FOCUS_ID, FOCUS_MINUTES, focusMinutes, focusTotal, lifted, outreachCount, PLAN_ID, priority, REACH_ID, TRAIN_ID, dayXp, daysLeftInMonth, GATES, incomeProgress, level, OUTCOMES, OUTCOME_TYPES, outcomeXp, rank, scheduled, stats, streaks, tally, totalXp,
   type Body, type Day, type Entry, type Income, type Outcome, type OutcomeType, type QuestDef, type Session, type Settings,
@@ -107,12 +107,15 @@ const usd = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'c
 const toCents = (v: string) => Math.round(Number(v.replace(/[^0-9.]/g, '')) * 100);
 
 // The point of all of it: annual personal income against the target. The
-// figures are the owner's own, typed in here and kept in the database
+// figures are the owner's own, typed in here and kept in the database.
+// They stay covered until asked for, on every visit, so the screen can be
+// shown to someone else; the bar still shows how far along it is
 function Mission({ income, save }: { income: Income | undefined; save: (i: { base: number; target: number; estimate: number }) => Promise<string | null> }) {
   const [editing, setEditing] = useState(false);
   const [base, setBase] = useState(''), [target, setTarget] = useState(''), [estimate, setEstimate] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [shown, setShown] = useState(false);
   const open = () => {
     setBase(income ? String(income.base / 100) : '');
     setTarget(income ? String(income.target / 100) : '250000');
@@ -163,26 +166,32 @@ function Mission({ income, save }: { income: Income | undefined; save: (i: { bas
   }
 
   const p = incomeProgress(income);
+  const amount = (cents: number) => (shown ? usd(cents) : <span aria-label="Hidden">$•••,•••</span>);
   return (
     <section className={s.win} aria-label="Income mission">
       <div className={s.row}>
         <p className={s.tag}>Mission · income per year</p>
-        <button type="button" onClick={open} className={s.link}>Edit</button>
+        <span style={{ display: 'inline-flex', gap: 16 }}>
+          {shown && <button type="button" onClick={open} className={s.link}>Edit</button>}
+          <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} className={s.link}>
+            {shown ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}{shown ? 'Hide' : 'Show'}
+          </button>
+        </span>
       </div>
       <p style={{ margin: '4px 0 0' }}>
-        <span className={s.money}>{usd(income.estimate)}</span> <span className={s.sub}>of {usd(income.target)}</span>
+        <span className={s.money}>{amount(income.estimate)}</span> <span className={s.sub}>of {amount(income.target)}</span>
       </p>
       <div className={s.track}>
-        <div className={s.bar} style={{ marginTop: 0 }} role="progressbar" aria-label="Income against target" aria-valuemin={0} aria-valuemax={income.target / 100} aria-valuenow={income.estimate / 100}>
+        <div className={s.bar} style={{ marginTop: 0 }} role="progressbar" aria-label="Income against target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.share * 100)}>
           <i style={{ width: `${p.share * 100}%` }} />
         </div>
         {/* where the salary alone sits */}
         <span aria-hidden="true" className={s.mark} style={{ left: `calc(${p.base * 100}% - 1px)` }} />
       </div>
       <dl className={s.trio}>
-        <div><dt>Salary</dt><dd>{usd(income.base)}</dd></div>
-        <div><dt>Gap to target</dt><dd>{usd(p.gap)}</dd></div>
-        <div><dt>Beyond salary</dt><dd>{usd(Math.max(0, income.estimate - income.base))}</dd></div>
+        <div><dt>Salary</dt><dd>{amount(income.base)}</dd></div>
+        <div><dt>Gap to target</dt><dd>{amount(p.gap)}</dd></div>
+        <div><dt>Beyond salary</dt><dd>{amount(Math.max(0, income.estimate - income.base))}</dd></div>
       </dl>
       <p className={s.sub} style={{ marginTop: 8 }}>Your own estimate, entered {longDate(income.asOf)}.</p>
     </section>
