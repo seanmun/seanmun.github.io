@@ -272,7 +272,7 @@ function TrainRow({ quest, entry, body, days, date, busy, save, skip, undo }: {
   const str = (n: number | undefined) => (n === undefined ? '' : String(n));
   const [open, setOpen] = useState(!done && !skipped);
   const [weight, setWeight] = useState(str(body?.weight)), [pullups, setPullups] = useState(str(body?.pullups)), [pushups, setPushups] = useState(str(body?.pushups));
-  const [deadLb, setDeadLb] = useState(str(body?.deadLb)), [deadReps, setDeadReps] = useState(str(body?.deadReps));
+  const [deadLb, setDeadLb] = useState(str(body?.deadLb)), [deadReps, setDeadReps] = useState(str(body?.deadReps)), [hang, setHang] = useState(str(body?.hang));
   const [reason, setReason] = useState('');
   const rec = bodyRecords(days);
   // the last numbers before this day, shown faintly as what to beat
@@ -293,9 +293,10 @@ function TrainRow({ quest, entry, body, days, date, busy, save, skip, undo }: {
     body?.pullups !== undefined && `${body.pullups} pull-ups`,
     body?.pushups !== undefined && `${body.pushups} push-ups`,
     body?.deadLb !== undefined && body.deadReps !== undefined && `deadlift ${body.deadLb} × ${body.deadReps}`,
+    body?.hang !== undefined && `hang ${body.hang}s`,
     body?.weight !== undefined && `${body.weight} lb`,
   ].filter(Boolean).join(' · ');
-  const anyLift = [pullups, pushups, deadReps].some((v) => Number(v) > 0);
+  const anyLift = [pullups, pushups, deadReps, hang].some((v) => Number(v) > 0);
 
   return (
     <li className={done ? s.done : skipped ? s.skipped : undefined}>
@@ -315,20 +316,22 @@ function TrainRow({ quest, entry, body, days, date, busy, save, skip, undo }: {
           ) : (
             <form
               style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}
-              onSubmit={(e) => { e.preventDefault(); if (!busy) save({ weight: num(weight), pullups: num(pullups), pushups: num(pushups), deadLb: num(deadLb), deadReps: num(deadReps) }); }}
+              onSubmit={(e) => { e.preventDefault(); if (!busy) save({ weight: num(weight), pullups: num(pullups), pushups: num(pushups), deadLb: num(deadLb), deadReps: num(deadReps), hang: num(hang) }); }}
             >
               {field('Pull-ups, reps', pullups, setPullups, prev('pullups'))}
               {field('Push-ups, reps', pushups, setPushups, prev('pushups'))}
               {field('Deadlift, lb', deadLb, setDeadLb, prev('deadLb'), true)}
               {field('Deadlift, reps', deadReps, setDeadReps, prev('deadReps'))}
+              {field('Dead hang, seconds', hang, setHang, prev('hang'))}
               {field('Body weight, lb', weight, setWeight, prev('weight'), true)}
-              <button type="submit" className={`${s.btn} ${s.btnFill}`} style={{ alignSelf: 'end', justifyContent: 'center' }}>{done ? 'Update' : anyLift ? 'Log set' : 'Save'}</button>
+              <button type="submit" className={`${s.btn} ${s.btnFill}`} style={{ gridColumn: '1 / -1', justifyContent: 'center' }}>{done ? 'Update' : anyLift ? 'Log set' : 'Save'}</button>
             </form>
           )}
           <dl className={s.stats} style={{ marginTop: 0 }}>
             <div><dt>Best pull-ups</dt><dd>{rec.pullups?.value ?? '–'}</dd></div>
             <div><dt>Best push-ups</dt><dd>{rec.pushups?.value ?? '–'}</dd></div>
             <div><dt>Best deadlift</dt><dd>{rec.dead ? `${rec.dead.lb} × ${rec.dead.reps}` : '–'}</dd></div>
+            <div><dt>Best dead hang</dt><dd>{rec.hang ? `${rec.hang.value}s` : '–'}</dd></div>
             <div><dt>Weight</dt><dd>{rec.latest?.value ?? '–'}{delta !== null && delta !== 0 && <em>{delta > 0 ? '+' : '−'}{Math.abs(delta)}</em>}</dd></div>
           </dl>
           {!done && !skipped && (
@@ -677,7 +680,8 @@ export default function IndependenceView() {
         const was = bodyRecords(state.days), b = day.body ?? {};
         const record = b.deadLb !== undefined && b.deadReps !== undefined && was.dead && est1rm(b.deadLb, b.deadReps) > was.dead.est ? `Deadlift ${b.deadLb} × ${b.deadReps}`
           : b.pullups !== undefined && was.pullups && b.pullups > was.pullups.value ? `Pull-ups ${b.pullups}`
-          : b.pushups !== undefined && was.pushups && b.pushups > was.pushups.value ? `Push-ups ${b.pushups}` : null;
+          : b.pushups !== undefined && was.pushups && b.pushups > was.pushups.value ? `Push-ups ${b.pushups}`
+          : b.hang !== undefined && was.hang && b.hang > was.hang.value ? `Dead hang ${b.hang}s` : null;
         const total = totalXp(state.days) + outcomeXp(state.outcomes);
         if (record) announce('New record', record);
         else gained(total, total + Math.max(0, earned), 'Set logged', earned > 0 ? `+${earned} XP` : undefined);

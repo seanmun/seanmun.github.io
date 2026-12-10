@@ -1,6 +1,6 @@
 // Run with: npm test
 import { describe, expect, it } from 'vitest';
-import { incomeProgress, bodyRecords, est1rm, focusMinutes, focusTotal, outreachCount, priority, daysLeftInMonth, outcomeXp, rank, stats, tally, weekStart, addDays, dayState, dayXp, isDate, level, localDate, scheduled, streaks, totalXp, weekday, type Day, type Outcome, type QuestDef } from './logic';
+import { incomeProgress, bodyRecords, lifted, est1rm, focusMinutes, focusTotal, outreachCount, priority, daysLeftInMonth, outcomeXp, rank, stats, tally, weekStart, addDays, dayState, dayXp, isDate, level, localDate, scheduled, streaks, totalXp, weekday, type Day, type Outcome, type QuestDef } from './logic';
 
 const quest = (id: string, xp: number, extra: Partial<QuestDef> = {}): QuestDef => ({
   id, title: id, criterion: '', xp, days: null, order: 0, createdOn: '2026-12-01', archivedOn: null, ...extra,
@@ -169,13 +169,16 @@ describe('body', () => {
   const b = (date: string, body: Day['body']): Day => ({ date, rest: false, entries: {}, body });
   it('keeps the best of each lift and the first and latest weight', () => {
     const r = bodyRecords([
-      b('2026-12-03', { weight: 204, pullups: 8, pushups: 30, deadLb: 225, deadReps: 5 }),
+      b('2026-12-03', { weight: 204, pullups: 8, pushups: 30, deadLb: 225, deadReps: 5, hang: 61 }),
       b('2026-12-01', { weight: 206.4, pullups: 6, pushups: 34 }),
-      b('2026-12-02', { pullups: 8, deadLb: 205, deadReps: 10 }),
+      b('2026-12-02', { pullups: 8, deadLb: 205, deadReps: 10, hang: 75 }),
       b('2026-12-04', {}),
     ]);
     expect(r.pullups).toEqual({ value: 8, date: '2026-12-02' }); // the first day it was reached
     expect(r.pushups).toEqual({ value: 34, date: '2026-12-01' });
+    expect(r.hang).toEqual({ value: 75, date: '2026-12-02' });
+    expect(lifted({ hang: 40 })).toBe(true);
+    expect(lifted({ weight: 200 })).toBe(false);
     expect(r.dead).toMatchObject({ lb: 205, reps: 10, date: '2026-12-02' }); // 273 est beats 225 x 5 = 262
     expect(r.first).toEqual({ value: 206.4, date: '2026-12-01' });
     expect(r.latest).toEqual({ value: 204, date: '2026-12-03' });
@@ -186,7 +189,7 @@ describe('body', () => {
     expect(outreachCount([])).toBe(0);
   });
   it('is empty before anything is logged', () => {
-    expect(bodyRecords([])).toEqual({ pullups: null, pushups: null, dead: null, first: null, latest: null });
+    expect(bodyRecords([])).toEqual({ pullups: null, pushups: null, hang: null, dead: null, first: null, latest: null });
     expect(est1rm(200, 0)).toBe(200);
   });
 });

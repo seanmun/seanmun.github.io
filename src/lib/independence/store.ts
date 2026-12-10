@@ -69,7 +69,7 @@ export type Action =
   | { type: 'plan'; date: string; text: string }
   | { type: 'outreach'; date: string; id: string; text: string }
   | { type: 'outreach-remove'; date: string; id: string }
-  | { type: 'body'; date: string; weight?: number; pullups?: number; pushups?: number; deadLb?: number; deadReps?: number };
+  | { type: 'body'; date: string; weight?: number; pullups?: number; pushups?: number; deadLb?: number; deadReps?: number; hang?: number };
 
 // One number of a day's workout: left out when empty, refused when it isn't a sane figure
 function measure(v: unknown, name: string, max: number, whole: boolean): number | undefined {
@@ -190,6 +190,7 @@ export async function applyAction(raw: unknown, now = new Date()): Promise<Day> 
       put('pushups', measure(a.pushups, 'Push-ups', 1000, true));
       put('deadLb', measure(a.deadLb, 'Deadlift weight', 1500, false));
       put('deadReps', measure(a.deadReps, 'Deadlift reps', 200, true));
+      put('hang', measure(a.hang, 'Dead hang', 3600, true));
       if ((body.deadLb === undefined) !== (body.deadReps === undefined)) throw new Refused('A deadlift needs both the weight and the reps');
       if (body.weight === 0 || body.deadLb === 0) throw new Refused('A weight cannot be zero');
       if (Object.keys(body).length) day.body = body; else delete day.body;

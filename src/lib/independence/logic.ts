@@ -72,13 +72,14 @@ export const REACH_ID = 'opportunity';
 export const outreachCount = (days: Day[]) => days.reduce((n, d) => n + (d.outreach?.length ?? 0), 0);
 
 // The daily workout: one set to failure of each lift, every day, plus body
-// weight. Pounds and reps; any of them can be left out
-export type Body = { weight?: number; pullups?: number; pushups?: number; deadLb?: number; deadReps?: number };
+// weight, and a dead hang held as long as it lasts. Pounds, reps and
+// seconds; any of them can be left out
+export type Body = { weight?: number; pullups?: number; pushups?: number; deadLb?: number; deadReps?: number; hang?: number };
 
 // The quest that is the workout. It has no tick-box: logging at least one
 // lift for the day is what completes it (a weigh-in alone does not)
 export const TRAIN_ID = 'activity';
-export const lifted = (b: Body | undefined) => !!b && ((b.pullups ?? 0) > 0 || (b.pushups ?? 0) > 0 || (b.deadReps ?? 0) > 0);
+export const lifted = (b: Body | undefined) => !!b && ((b.pullups ?? 0) > 0 || (b.pushups ?? 0) > 0 || (b.deadReps ?? 0) > 0 || (b.hang ?? 0) > 0);
 
 // A set's strength as one number, so 225 x 8 and 245 x 5 can be compared
 // (the Epley estimate of the one-rep max)
@@ -87,7 +88,7 @@ export const est1rm = (lb: number, reps: number) => lb * (1 + reps / 30);
 // The best of each lift so far, and where the weight started and stands
 export function bodyRecords(days: Day[]) {
   type Rec = { value: number; date: string };
-  let pullups: Rec | null = null, pushups: Rec | null = null;
+  let pullups: Rec | null = null, pushups: Rec | null = null, hang: Rec | null = null;
   let dead: { lb: number; reps: number; est: number; date: string } | null = null;
   let first: Rec | null = null, latest: Rec | null = null;
   for (const d of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
@@ -95,13 +96,14 @@ export function bodyRecords(days: Day[]) {
     if (!b) continue;
     if (b.pullups !== undefined && (!pullups || b.pullups > pullups.value)) pullups = { value: b.pullups, date: d.date };
     if (b.pushups !== undefined && (!pushups || b.pushups > pushups.value)) pushups = { value: b.pushups, date: d.date };
+    if (b.hang !== undefined && (!hang || b.hang > hang.value)) hang = { value: b.hang, date: d.date };
     if (b.deadLb !== undefined && b.deadReps !== undefined) {
       const est = est1rm(b.deadLb, b.deadReps);
       if (!dead || est > dead.est) dead = { lb: b.deadLb, reps: b.deadReps, est, date: d.date };
     }
     if (b.weight !== undefined) { first ??= { value: b.weight, date: d.date }; latest = { value: b.weight, date: d.date }; }
   }
-  return { pullups, pushups, dead, first, latest };
+  return { pullups, pushups, hang, dead, first, latest };
 }
 
 export type Settings = {
