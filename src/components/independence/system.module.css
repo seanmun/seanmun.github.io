@@ -121,6 +121,22 @@
 .cellFull { background: var(--sys); border-color: var(--sys); color: #05121f; box-shadow: 0 0 8px rgba(70, 200, 255, 0.6); }
 .cellRest { border-style: dashed; color: var(--sub); }
 
+/* job search (components/jobs/JobsView.tsx) */
+.one { grid-template-columns: 1fr !important; }
+.sys textarea.input { display: block; min-height: 7rem; resize: vertical; line-height: 1.45; }
+.sys textarea.tall { min-height: 16rem; }
+.score { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 2px solid rgba(70, 200, 255, 0.45); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--sub); }
+.scoreMid { border-color: var(--sys); color: var(--sys); }
+.scoreHigh { border-color: var(--good); color: var(--good); box-shadow: 0 0 10px rgba(127, 240, 176, 0.35); }
+.live { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--sys); margin: 0; overflow-wrap: anywhere; }
+.live::before { content: ''; width: 8px; height: 8px; flex: none; background: var(--sys); box-shadow: 0 0 8px var(--sys); animation: sys-pulse 1s ease-in-out infinite alternate; align-self: center; }
+@keyframes sys-pulse { from { opacity: 0.25; } }
+.points { margin: 2px 0 0; padding-left: 18px; font-size: 14px; }
+.points li { margin-top: 3px; }
+.head { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sub); margin: 0; font-weight: 600; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sys a { color: var(--sys); text-decoration: underline; overflow-wrap: anywhere; }
+
 /* the system speaking: a brief full-screen announcement */
 .flash { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(5, 12, 22, 0.82); font-size: 24px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sys, #46c8ff); text-shadow: 0 0 18px #46c8ff; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
 .flash small { display: block; margin-top: 8px; font-size: 14px; letter-spacing: 0.12em; color: #d9f4ff; text-shadow: none; }
@@ -128,4 +144,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bar i, .hp i, .flash { transition: none; }
+  .live::before { animation: none; }
 }
