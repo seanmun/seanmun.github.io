@@ -18,7 +18,8 @@ import {
   LandPlot,
   Smile,
   Clapperboard,
-  MailX
+  MailX,
+  Snowflake
 } from 'lucide-react';
 
 const iconMap = {
@@ -38,7 +39,8 @@ const iconMap = {
   LandPlot,
   Smile,
   Clapperboard,
-  MailX
+  MailX,
+  Snowflake
 };
 
 interface ProjectIconProps {

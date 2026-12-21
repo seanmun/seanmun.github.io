@@ -632,6 +632,123 @@ export const projects: Project[] = [
     }
   },
   {
+    title: "Lansdale '96",
+    slug: "lansdale-96",
+    description: "A multiplayer snow day in the neighborhood I grew up in. Lansdale, Pennsylvania, winter 1996, rebuilt in the browser from open map data and old photographs: about a square kilometer of real streets, the bank lot, the deli and the town pool. Up to ten friends share a room to throw snowballs, run from angry drivers, play man hunt after dark and street hockey in the parking lot, on a laptop, a phone or a Quest headset.",
+    iconName: "Snowflake",
+    link: "https://lansdale-1996.vercel.app/",
+    ariaLabel: "View Lansdale '96 project page",
+    status: "MVP",
+    techStack: ["React", "TypeScript", "Vite", "three.js", "React Three Fiber", "WebXR", "Colyseus", "WebSockets", "Node.js", "Vitest", "Playwright", "Vercel", "Render"],
+    repos: ["lansdale-1996"],
+    // Media lives in public/media/lansdale: stills captured from the live
+    // game in Dec 2026 (deli at dusk, the camcorder loading screen, the
+    // lobby, E 4th St, the bank lot rink, a snowball aim, the big map and
+    // the twelve-kid lineup), plus vr.mp4: a 32 s cut of a Quest headset
+    // recording (entering, a snowball at a car, the chase with the
+    // rear view), captioned, silent.
+    modalContent: {
+      heroMedia: {
+        type: "video",
+        src: "/media/lansdale/vr.mp4",
+        poster: "/media/lansdale/vr.jpg",
+        width: 1280,
+        height: 720,
+        alt: "Lansdale '96 in a Quest headset, in three scenes: opening the game from the headset's browser and stepping out in front of a brick row home hung with Christmas lights; winding up and throwing a snowball at a passing red car on a snowy street at night; then running past the corner deli with a rear-view mirror at the top of the view showing the driver chasing"
+      },
+      overview: "The plan is simple. On the first good snowfall, my friends get a link and one line: meet me at the bank. Lansdale '96 is the neighborhood we grew up in, as it was that winter, built as a multiplayer game that runs in a browser tab. Nobody installs anything or makes an account, and the first thing each of them sees is their own house.",
+      detailSections: [
+        {
+          heading: "A remembered snow day",
+          body: "It opens like a home video: a camcorder viewfinder dated Jan. 13 1996, then your kid standing outside their own front door. The picture is graded like old tape, with faded warm colour, haze, grain and soft corners. The sky follows the real position of the sun over Lansdale, so it is dark in the game when it is dark in Pennsylvania, and the street lamps and Christmas lights come on at dusk.",
+          media: [
+            { type: "image", src: "/media/lansdale/camcorder.jpg", width: 1600, height: 1000, alt: "The loading screen: a camcorder viewfinder with a red REC dot, the words Lansdale, Pennsylvania. Winter, 1996. and the date stamp Jan. 13 1996", caption: "The loading screen is a camcorder viewfinder." },
+            { type: "image", src: "/media/lansdale/fourth-st.jpg", width: 1600, height: 1000, alt: "Daylight on E 4th St: a kid stands in a plowed street with tyre tracks, under green street signs for E 4th St and Ridge St, between a sided house and a brick one", caption: "E 4th St at Ridge, mid afternoon." }
+          ]
+        },
+        {
+          heading: "A real neighborhood, corrected back to 1996",
+          body: "The world is the part of Lansdale between Broad St, Main St, Lansdale Ave and 7th St: about 1.1 km by 0.8 km and more than a thousand buildings. An importer builds it from open map data, with streets from OpenStreetMap and building outlines and addresses from Overture Maps, so every corner has its street signs and most houses carry their real number over the door. That gives the town as it stands today. Everything that was different in 1996 goes into a separate file of hand corrections that is applied on every build.",
+          media: [
+            { type: "image", src: "/media/lansdale/map.jpg", width: 1600, height: 1000, alt: "The in-game map open over the street view: a grid of streets with every building drawn and numbered", caption: "Every building is on the map, numbered." },
+            { type: "image", src: "/media/lansdale/bank-lot.jpg", width: 1600, height: 1000, alt: "The bank parking lot: a brick bank building, plowed asphalt ringed by heaps of shovelled snow and small pines, and a red street hockey net at the far end", caption: "The bank lot, plowed, with the snow heaps as boards." }
+          ],
+          bullets: [
+            "The places that matter are built by hand from photographs: the bank and its lot, the corner deli, the pool house, and rows of homes on 3rd and 4th St",
+            "A housing development that went up later is back to being woods",
+            "Collisions use a spatial grid over roughly 2,300 boxes, and scenery is merged and drawn in 96 m sections as you approach, so the whole town runs in a tab"
+          ]
+        },
+        {
+          heading: "Things to do on a snow day",
+          body: "Snow only packs where snow would be: a lawn, an unplowed street, a pile left by the plow. Hold the throw button to see the arc, let go to throw.",
+          media: [
+            { type: "image", src: "/media/lansdale/aim.jpg", width: 1600, height: 1000, alt: "A kid winds up with a snowball beside a house, arm out, with the throw meter showing above", caption: "Pack one, wind up, let go." },
+            { type: "image", src: "/media/lansdale/deli.jpg", width: 1600, height: 1000, alt: "Dusk: a kid in a winter hat stands on a snowy street under a street lamp, in front of a corner deli strung with red and green Christmas lights", caption: "The corner deli at dusk, lights on." }
+          ],
+          bullets: [
+            "Snowball fights, free-for-all or Red against Blue. A snowball through a window leaves it dark and jagged for everyone in the room",
+            "Angry drivers: hit a car and the driver gets out and chases whoever threw it. He is a little slower than you, he tackles, and a snowball puts him flat on his back for ten seconds",
+            "Man hunt after dark, in teams, with a jail in my old back yard and trash cans, bushes and trees to hide in. Break your friends out and they all run",
+            "Street hockey on two rinks, the bank lot and the basketball court by the pool, with plowed snow for boards"
+          ]
+        },
+        {
+          heading: "Twelve kids",
+          body: "Each friend picks their own kid in the lobby and starts outside their own house. The twelve share one skeleton and one animation library, so a new character is a new model and not a new rig. The outfits are the ones we wore: Starter jackets, team jerseys over hoodies, knit hats with pom-poms.",
+          media: [
+            { type: "image", src: "/media/lansdale/cast.jpg", width: 1800, height: 326, alt: "Twelve cartoon kids in a row in 1990s winter clothes: Starter jackets, football jerseys, knit hats and baggy jeans", caption: "The winter lineup." }
+          ]
+        },
+        {
+          heading: "Multiplayer that holds up",
+          body: "The server decides everything that matters. Browsers send inputs, never positions or hits, so a modified client can't award itself anything.",
+          media: [
+            { type: "image", src: "/media/lansdale/lobby.jpg", width: 1600, height: 1000, alt: "The lobby: a kid in a red and blue knit hat and Giants pullover beside the title Lansdale '96, Snow day. Meet me at the bank, with Play solo and Start a room buttons", caption: "Pick your kid, then play solo or start a room." }
+          ],
+          bullets: [
+            "The server simulates at 30 Hz and sends state at 20 Hz. Your own kid is predicted locally with the same movement code the server runs, then reconciled, so controls respond instantly on a slow connection",
+            "Other players and cars are drawn 100 ms in the past and interpolated, so they glide instead of jumping",
+            "A snowball is sent once, as a launch position and velocity. Every browser draws the same arc and the server decides what it hit",
+            "Measured under 100 ms of simulated lag: a 112 ms action round trip and no prediction correction",
+            "A ten-minute soak with four networked clients: 2,280 throws, the same 2,280 impacts on every client, no errors",
+            "Rooms of ten by invite link. A dropped player keeps their seat for 20 seconds while the client reconnects"
+          ],
+          footer: "The game rules live in a package with no rendering or networking in it, so they are tested by stepping them directly. The repository has more than 180 automated tests, plus browser tests that put several real Chromium windows in one room."
+        },
+        {
+          heading: "On a phone, and in a headset",
+          body: "On a phone there is a stick for moving, drag to look and buttons for the rest. In a Quest headset it becomes first person: your tracked hands wear mittens, you pack a snowball with either hand and throw it with a real swing, and a hold-to-view mirror shows what is behind you.",
+          bullets: [
+            "Three levels of picture quality, chosen for the device: the full camcorder look on a computer, a lighter one on phones, and a plain one for machines without a graphics card",
+            "Solo play runs the whole simulation in the browser, with no server at all"
+          ]
+        },
+        {
+          heading: "How it's built",
+          bullets: [
+            "A pnpm workspace in TypeScript: a React and React Three Fiber client, a Colyseus game server, and two shared packages for the rules and the world",
+            "One movement function shared by client and server, which is what makes prediction exact and unit-testable",
+            "The world is data: a manifest of roads, collision boxes, hiding places, rinks and spawn points that the server collides against and the client draws from",
+            "Client on Vercel, game server on Render over WebSockets",
+            "Built with AI coding agents in about three and a half weeks, over more than a hundred commits"
+          ]
+        }
+      ],
+      technicalDetails: "React 19, TypeScript and Vite on the client, with three.js through React Three Fiber and WebXR for the Quest. A Node.js game server on Colyseus 0.18 over WebSockets runs the authoritative simulation at 30 Hz. Shared TypeScript packages hold the movement, snowball, man hunt and hockey rules and the world manifests, tested with Vitest and Playwright. The neighborhood is generated from OpenStreetMap and Overture Maps data. Client on Vercel, server on Render.",
+      callToAction: {
+        primary: {
+          label: "Play Lansdale '96",
+          url: "https://lansdale-1996.vercel.app/"
+        },
+        secondary: {
+          label: "Work with me",
+          url: "/#work-with-me"
+        }
+      }
+    }
+  },
+  {
     title: "Agent Army",
     slug: "agent-army",
     description: "A growing fleet of Telegram bots and agents, each with one job it does relentlessly: Hinkie runs my fantasy basketball league and channels the Process, A.I.bert turns text messages into a private self-hosted health data lake, and ITYSL Bot drops the perfect sketch clip into any chat. Chat interfaces, real infrastructure, always on duty.",
