@@ -54,10 +54,11 @@ function Points({ title, items, tone }: { title: string; items: string[]; tone?:
   );
 }
 
-function PositionRow({ p, job, blocked, draft, change, review, write }: {
-  p: Position; job: Job | null; blocked: boolean; draft: string | null;
+function PositionRow({ p, job, why, draft, change, review, write }: {
+  p: Position; job: Job | null; why: string; draft: string | null;
   change: (body: Record<string, unknown>) => Promise<boolean>; review: () => void; write: (steer: string) => void;
 }) {
+  const blocked = !!why; // why says what the buttons are waiting on, next to them
   const [open, setOpen] = useState(false);
   const [letter, setLetter] = useState(p.letter ?? '');
   const [notes, setNotes] = useState(p.notes);
@@ -109,7 +110,7 @@ function PositionRow({ p, job, blocked, draft, change, review, write }: {
             </>
           ) : <p className={s.sub}>Not reviewed against your resume yet.</p>}
           {!reviewing && (p.posting || p.url) && (
-            <div><button type="button" onClick={() => { if (!blocked) review(); }} aria-disabled={blocked} className={`${s.btn} ${blocked ? s.dim : ''}`}>{p.fit ? 'Review again' : 'Review it'}</button></div>
+            <div className={s.acts}><button type="button" onClick={() => { if (!blocked) review(); }} aria-disabled={blocked} className={`${s.btn} ${blocked ? s.dim : ''}`}>{p.fit ? 'Review again' : 'Review it'}</button>{why && <span className={s.warn} style={{ margin: 0 }}>{why}</span>}</div>
           )}
 
           <div>
@@ -129,6 +130,7 @@ function PositionRow({ p, job, blocked, draft, change, review, write }: {
                 </label>
                 <div className={s.acts}>
                   <button type="submit" aria-disabled={blocked} className={`${s.btn} ${s.btnFill} ${blocked ? s.dim : ''}`}>{p.letter ? 'Rewrite' : 'Write the letter'}</button>
+                  {why && <span className={s.warn} style={{ margin: 0 }}>{why}</span>}
                   {edited && <button type="button" onClick={() => change({ type: 'letter', id: p.id, letter })} className={s.btn}>Save my edits</button>}
                   {shown && <button type="button" onClick={copy} className={s.link}><Copy size={15} aria-hidden="true" />{copied ? 'Copied' : 'Copy'}</button>}
                 </div>
@@ -303,8 +305,10 @@ export default function JobsView() {
   }
 
   const c = counts(state.positions);
-  const ready = state.ai && !!state.profile.resume;
-  const blocked = !!job || !ready;
+  // What the Claude buttons are waiting on, shown beside each one so a dim button never goes unexplained
+  const why = !state.ai ? 'Claude is not connected.' : !state.profile.resume ? 'Add your resume under Your context first.' : job ? 'Waiting for the request that is running.' : '';
+  const blocked = !!why;
+  const addWhy = why || (posting.trim() ? '' : 'Paste a posting or a link first.');
   const tracked = new Set(state.positions.map((p) => p.url).filter(Boolean));
   const addPosting = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -320,7 +324,7 @@ export default function JobsView() {
 
   return (
     <div className={`${s.sys} ${s.one} ${chakra.className}`}>
-      {error && <p role="alert" className={s.alert}>{error}</p>}
+      {error && <p role="alert" className={s.alert} style={{ position: 'sticky', top: 8, zIndex: 5, background: '#2a1016' }}>{error}</p>}
 
       <section className={s.win} aria-label="Job search">
         <h1 className={s.tag}>Job search</h1>
@@ -341,7 +345,7 @@ export default function JobsView() {
             <textarea className={s.input} value={posting} maxLength={40000} onChange={(e) => setPosting(e.target.value)} placeholder="The full text reads most reliably. Some job sites block links." />
           </label>
           {job?.key === 'add' ? <Live job={job} /> : (
-            <div><button type="submit" aria-disabled={blocked || !posting.trim()} className={`${s.btn} ${s.btnFill} ${blocked || !posting.trim() ? s.dim : ''}`}>Review it</button></div>
+            <div className={s.acts}><button type="submit" aria-disabled={!!addWhy} className={`${s.btn} ${s.btnFill} ${addWhy ? s.dim : ''}`}>Review it</button>{addWhy && <span className={s.warn} style={{ margin: 0 }}>{addWhy}</span>}</div>
           )}
         </form>
       </section>
@@ -362,7 +366,7 @@ export default function JobsView() {
               <p className={s.sub}>A search runs several queries and usually takes a minute or two.</p>
             </>
           ) : (
-            <div><button type="submit" aria-disabled={blocked} className={`${s.btn} ${s.btnFill} ${blocked ? s.dim : ''}`}><Search size={16} aria-hidden="true" />Search the web</button></div>
+            <div className={s.acts}><button type="submit" aria-disabled={blocked} className={`${s.btn} ${s.btnFill} ${blocked ? s.dim : ''}`}><Search size={16} aria-hidden="true" />Search the web</button>{why && <span className={s.warn} style={{ margin: 0 }}>{why}</span>}</div>
           )}
         </form>
         {state.foundAt && state.found.length === 0 && job?.key !== 'search' && <p className={s.sub} style={{ marginTop: 10 }}>The last search found nothing it could stand behind. Try a different focus.</p>}
@@ -397,7 +401,7 @@ export default function JobsView() {
           <ul className={s.list}>
             {sorted.map((p) => (
               <PositionRow
-                key={p.id} p={p} job={job} blocked={blocked} draft={job?.key === `letter:${p.id}` ? draft : null}
+                key={p.id} p={p} job={job} why={why} draft={job?.key === `letter:${p.id}` ? draft : null}
                 change={post}
                 review={() => ask(`review:${p.id}`, 'Reading the posting', { op: 'review', id: p.id })}
                 write={(steer) => ask(`letter:${p.id}`, 'Starting the letter', { op: 'letter', id: p.id, steer })}
