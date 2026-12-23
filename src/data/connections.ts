@@ -55,7 +55,6 @@ export const connections: Connection[] = [
   { source: 'Kinetic.email', target: 'Money Never Sleeps', type: 'business', label: 'Email platform for league communications' },
   { source: 'Kinetic.email', target: 'RumbleRaffle.com', type: 'business', label: 'Email platform integration' },
   { source: 'Kinetic.email', target: 'DraftDayTrades.com', type: 'business', label: 'Email notifications' },
-  { source: 'Kinetic.email', target: 'TrustThePick.com', type: 'business', label: 'Email integration for draft lottery' },
   { source: 'Kinetic.email', target: 'Human-Diet.com', type: 'business', label: 'Email platform for health updates' },
   { source: 'Kinetic.email', target: 'Agent Army', type: 'business', label: 'Email alerts from agent insights' },
   { source: 'Kinetic.email', target: 'OrdinalFrame', type: 'business', label: 'Email updates for ordinal activity' },
@@ -63,9 +62,7 @@ export const connections: Connection[] = [
   { source: 'RumbleRaffle.com', target: 'Money Never Sleeps', type: 'business', label: 'Gaming league crossover' },
 
   // Fantasy Sports Ecosystem
-  { source: 'Money Never Sleeps', target: 'TrustThePick.com', type: 'fantasy-sports', label: 'Draft lottery for MNS league' },
   { source: 'Money Never Sleeps', target: 'DraftDayTrades.com', type: 'fantasy-sports', label: 'Draft day prediction pools' },
-  { source: 'TrustThePick.com', target: 'DraftDayTrades.com', type: 'fantasy-sports', label: 'Draft ecosystem tools' },
   { source: 'Money Never Sleeps', target: 'Agent Army', type: 'fantasy-sports', label: 'Sam Hinkie Bot runs the MNS league' },
 
   // Blockchain/Web3
@@ -82,7 +79,6 @@ export const connections: Connection[] = [
   // Shared Tech Stack (selective)
   { source: 'Money Never Sleeps', target: 'DraftDayTrades.com', type: 'shared-tech', label: 'React, TypeScript, Tailwind' },
   { source: 'Money Never Sleeps', target: 'Buddy Cup', type: 'shared-tech', label: 'Clerk, Neon + Drizzle, and the same native iOS shell' },
-  { source: 'TrustThePick.com', target: 'Rocket Pool Tour', type: 'shared-tech', label: 'React, Next.js, TypeScript, Tailwind' },
   { source: 'Kinetic.email', target: 'Buddy Cup', type: 'shared-tech', label: 'Claude + OpenAI API pipelines' },
   { source: 'Kinetic.email', target: 'OutlookSucks.email', type: 'business', label: 'Email rendering know-how, from interactive email to Outlook tables' },
   { source: 'OutlookSucks.email', target: 'Buddy Cup', type: 'shared-tech', label: 'Next.js, Clerk, and Claude' },

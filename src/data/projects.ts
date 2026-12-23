@@ -1080,17 +1080,6 @@ export const projects: Project[] = [
     repos: ["RumbleRaffle"],
   },
   {
-    title: "TrustThePick.com",
-    slug: "trustthepick",
-    description: "Trust The Pick is a secure NBA-style lottery simulator for fantasy sports leagues that uses a multi-verification system to ensure fairness and transparency. It recreates the excitement of the official NBA draft lottery with animated ball drawings, while giving league commissioners confidence through downloadable combination assignments and verifiable results.",
-    iconName: "Key",
-    link: "https://trustthepick.com/",
-    ariaLabel: "View Trust The Pick website",
-    status: "Prod",
-    techStack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
-    repos: ["nba-lotto"],
-  },
-  {
     title: "DraftDayTrades.com",
     slug: "draftdaytrades",
     description: "Draft Day Trades lets sports fans create confidence-based draft prediction pools for NFL, NBA, WNBA, NHL, and MLB drafts. Users predict which players will be drafted at each position and assign strategic confidence points to their picks. The platform features real-time leaderboards and scoring during draft night, creating a competitive experience for friends to enjoy together.",
