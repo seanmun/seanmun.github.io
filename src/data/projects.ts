@@ -869,13 +869,104 @@ export const projects: Project[] = [
   {
     title: "To Posterity",
     slug: "to-posterity",
-    description: "A voice-first legacy platform that turns spoken stories into polished memoirs, podcast audio, and structured metadata — with zero writing required. The name is drawn from Petrarch's 1350 letter Ad Posteros, and every recording is framed as a sealed letter to readers centuries from now. An end-to-end AI pipeline handles transcription (Deepgram), narrative enhancement (Claude), and narration with optional voice cloning (ElevenLabs). Designed around the \"Bumper Test\" for older adults — radical simplicity, zero tech skills required.",
+    description: "A voice-first legacy platform with zero writing required. Tap a wax seal, answer a question out loud, and the recording becomes a letter your family can read, then an illustrated film narrated by your own voice. The name comes from Petrarch's 1350 letter Ad Posteros. A durable AI pipeline handles transcription (Deepgram), the letter and scene plan (Claude), and the artwork (Flux), and the storyteller approves every picture before the film is made.",
     iconName: "Mic",
     link: "https://toposterity.ai",
     ariaLabel: "View To Posterity website",
-    status: "Dev",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "Supabase", "Deepgram", "Claude API", "ElevenLabs", "Zustand", "Vercel"],
+    status: "MVP",
+    techStack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Trigger.dev", "Deepgram", "Claude API", "Replicate", "FFmpeg", "Playwright", "Vercel"],
     repos: ["story-vault"],
+    // Media lives in public/media/posterity. home.jpg is the public homepage.
+    // Every signed-in screen is the real UI rendered by the repo's own offline
+    // harnesses with a fictional account ("Sam Morgan") and fixture stories, so
+    // no family recordings, photos or names appear here.
+    modalContent: {
+      heroMedia: {
+        type: "image",
+        src: "/media/posterity/home.jpg",
+        width: 1600,
+        height: 1000,
+        alt: "The To Posterity homepage: the headline Your stories. In your voice. over a photo of a father and son on a dock, with a red wax seal button labelled Tell your first story"
+      },
+      overview: "To Posterity helps older adults leave their stories behind without typing a word. You answer a question out loud. The recording becomes a letter your family can read, and then an illustrated film narrated by your own voice. It is designed around one rule: someone with no patience for technology has to be able to use it alone.",
+      detailSections: [
+        {
+          heading: "A letter to people not yet born",
+          body: "In 1350 Petrarch wrote Ad Posteros, a letter addressed to readers centuries away. The product borrows the idea and the name. Each recording is a letter, and the record button is a wax seal. The home screen doesn't open on a dashboard. It asks one question, such as who taught you to swim, and waits for the answer.",
+          media: [
+            { type: "image", src: "/media/posterity/studio.jpg", width: 1600, height: 1000, alt: "The signed-in home screen: the question Who taught you to swim? beside a wax seal labelled Start recording, with three recent letters below", caption: "The home screen is a question and a seal. Shown with a sample account." }
+          ]
+        },
+        {
+          heading: "Record first, everything else later",
+          body: "Recording is one tap and runs for up to ten minutes, with pause and resume. When you finish, the audio is saved on the device before anything is uploaded, so a dropped connection or a closed tab doesn't lose a story. You can listen back, download a copy, and save the letter when you're ready.",
+          media: [
+            { type: "image", src: "/media/posterity/record.jpg", width: 1600, height: 839, alt: "Three phone screens: a question with the wax seal, a recording in progress with a waveform and Pause and Finish buttons, and the review step with playback, Download a copy and Save letter", caption: "Pick a question, talk, listen back." }
+          ],
+          bullets: [
+            "Drafts are kept on the device and tied to the account that recorded them, so two people sharing a browser never see each other's audio",
+            "If the phone is offline when you save, the letter uploads when the connection returns, once",
+            "Body text at 20, 24 or 28 pixels, large touch targets, and layouts tested down to a 320 pixel screen at the largest text size"
+          ]
+        },
+        {
+          heading: "From a recording to a letter",
+          body: "Saving a recording starts a background pipeline. Deepgram transcribes it with a timestamp on every word. Claude turns the transcript into a letter with a title, a summary and themes, keeping the storyteller's own phrasing. The original audio stays beside the letter, and the archive is searchable.",
+          media: [
+            { type: "image", src: "/media/posterity/letters.jpg", width: 1600, height: 1033, alt: "The letter archive: a search box and three letters, Sunday mornings in the kitchen, My first car and The summer we met, each with a photo, a theme and a running time", caption: "The archive, shown with sample letters." }
+          ],
+          bullets: [
+            "The pipeline runs on Trigger.dev and resumes from database state, so a retry never pays twice for a finished step",
+            "A reaper task picks up recordings that stall, and an empty transcript fails loudly",
+            "One switch turns the pipeline off, so a bad configuration can't swallow recordings"
+          ]
+        },
+        {
+          heading: "A film in the storyteller's own voice",
+          body: "Any letter can become a film. Claude cuts the story into scenes using the word timestamps, so each cut lands on a sentence. Each scene is drawn as a storybook illustration, and FFmpeg assembles the film with slow camera moves and crossfades timed to the audio. The narration is the original recording, with its pauses and its laughter. The first film ran six minutes across twelve scenes and cost about 65 cents to make.",
+          media: [
+            { type: "image", src: "/media/posterity/film.jpg", width: 1600, height: 1060, alt: "Three steps of picture review: Picture 1 of 3 with Looks good and Change picture buttons, a request to redraw picture 2 in the evening, and all three pictures approved with a button to make the film", caption: "Picture review, one scene at a time. Sample drawings stand in for the illustrations." }
+          ],
+          bullets: [
+            "Review is one picture at a time with two large buttons: Looks good, or Change picture",
+            "Changing a picture redraws that scene only, and the storyteller is told it may cost money first",
+            "Progress is saved, approvals can be undone, and earlier versions of a film are kept",
+            "Or choose Make it for me and skip the review"
+          ]
+        },
+        {
+          heading: "The same people in every scene",
+          body: "The hard problem in illustrating a life story is continuity. Dad has to look like Dad in scene two and in scene nine, and like a younger man in a story from 1975. Each account keeps a cast of the people in its stories, with photos and descriptions. For any one story you can choose how each person looked at that time.",
+          bullets: [
+            "Names are matched to the cast, so \"my dad\" and his nickname are the same person in every story",
+            "Each look carries its own ID, so a person's appearance at one age never leaks into a scene from another",
+            "Approved artwork guides later scenes as a colour palette only. Passing whole frames made the model copy the pose and camera angle, so they are reduced to their five main colours",
+            "A new photo affects newly drawn scenes and leaves approved ones alone"
+          ],
+          footer: "One limit is still open. The illustration model anchors on one photographed person per picture, so a scene with two of them holds one likeness more closely than the other."
+        },
+        {
+          heading: "Private by default",
+          body: "These are family recordings and photos, so nothing is shared unless the storyteller shares it. The database enforces row-level security, and all audio, pictures and films sit in a private bucket under the owner's ID and are served through signed links that expire.",
+          bullets: [
+            "The film worker reads only the recording owner's audio, and every reference path is checked against that owner before it is used",
+            "One active film job per story, enforced by the database, with versioned output paths so a retry can't overwrite a finished film",
+            "The whole film flow runs offline against fixtures, so it can be tested without touching real accounts or paid providers"
+          ]
+        }
+      ],
+      technicalDetails: "Next.js 16 with the App Router and React 19, TypeScript and Tailwind CSS 4, deployed on Vercel. Supabase provides auth, Postgres with row-level security, and private storage. Trigger.dev runs the background pipeline: Deepgram nova-2 for word-level transcription, Claude for the letter and the scene plan, Flux on Replicate for the illustrations, and FFmpeg with sharp for the render. Integration tests cover the stage logic, a simulated worker interruption and the database rules, and Playwright drives the recording studio and the picture review at phone sizes. Solo-built.",
+      callToAction: {
+        primary: {
+          label: "Visit To Posterity",
+          url: "https://toposterity.ai"
+        },
+        secondary: {
+          label: "Work with me",
+          url: "/#work-with-me"
+        }
+      }
+    }
   },
   {
     title: "Rocket Pool Tour",
