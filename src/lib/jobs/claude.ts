@@ -128,14 +128,20 @@ export async function review(profile: Profile, position: Position, emit: Emit): 
   };
 }
 
-const LETTER_BRIEF = `Write a cover letter from the owner for the position below. It will be read by a recruiter or hiring manager who is going through many applications quickly, so it has to earn attention in its first two lines and be easy to believe.
+const LETTER_BRIEF = `Write a cover letter from the owner for the position below.
 
-What makes it work:
-- Open with the most relevant thing the owner has actually done for this role, in concrete terms. Skip any opening about being excited to apply or having found the posting.
-- Tie two or three specific pieces of their experience to what this posting asks for, using the posting's own priorities. Specifics (what was built, for whom, what changed) carry the letter; adjectives about the owner do not.
-- Every fact about the owner has to come from the resume. If the posting asks for something the resume does not show, leave it out or address it honestly: never invent experience, numbers, employers or tools.
-- Sound like one capable person writing to another: plain, direct, first person, no buzzwords, and no dashes used as punctuation.
-- 200 to 300 words in three or four short paragraphs, then a simple sign-off with their name as it appears on the resume.
+Who reads it: a recruiter or HR screener first, then a hiring manager. The first reader is not technical, has never worked at the owner's company, and gives the letter about twenty seconds. They are asking one thing: does this person understand what we need, and have they done it before? Write for that reader. If a sentence would make them stop and wonder what something is, the sentence has failed.
+
+What a good letter does:
+- It is about the employer's problem first. Open with what this role is there to do, in the company's terms, and the single most relevant thing the owner has done that proves they can do it. Skip any opening about being excited to apply or having found the posting.
+- It tells one or two short stories, not an inventory. Pick the one or two pieces of experience that matter most for this posting and say, in ordinary words, what the situation was, what the owner did, and what changed for the business or the client. Leave everything else on the resume, where the reader can find it. A letter that lists many systems, tools and deliverables reads like a parts list and makes the writer sound like they cannot tell what matters.
+- Results are stated the way a business person would say them: time saved, money made, people who used it, a client who bought it. One or two numbers, not a string of them.
+- No internal vocabulary. Names that only mean something inside the owner's employer or its holding company (internal platforms, programs, teams, labs, hubs, toolkits and project code names) tell this reader nothing, even though the resume uses them. Never use those names. Where the resume gives a branded internal name, say in plain words what that thing is, who used it and what it changed. The same goes for the owner's own side projects: say what the product does, and give its name only if that helps. Names the reader will recognise stay: employers, clients the resume already names, and widely known products and vendors.
+- No shop talk. Describe work at the level of what it achieved, not how it was wired. Technical detail belongs only where the posting itself asks for it, and then in the posting's own words. Spell out or drop any acronym the posting does not use.
+- It sounds like a confident, likeable senior person talking across a table: warm, direct, first person, with sentences that flow into each other. Not a run of short declarative statements, not a list turned into paragraphs, no buzzwords, and no dashes used as punctuation. Read it back as speech: if no one would say a sentence out loud to a stranger, rewrite it.
+- If the posting asks for something the resume does not show, either leave it out or deal with it in one honest, confident sentence. Do not dwell on gaps or list what the owner would have to learn.
+- Every fact about the owner has to come from the resume: never invent experience, numbers, employers or tools.
+- 150 to 230 words in three short paragraphs, a one-line close that asks for a conversation, then their name as it appears on the resume.
 
 Reply with the letter alone, as plain text ready to paste: no heading, no address block, no notes before or after it.`;
 
