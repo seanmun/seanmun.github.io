@@ -192,7 +192,7 @@ function Context({ profile, save }: { profile: Profile; save: (p: Profile) => Pr
           {area('resume', 'Resume, as plain text', 'Paste the whole thing: roles, dates, what you built, results, skills', true)}
           {area('projects', 'Other projects (optional)', 'What the resume leaves out: products you built on your own, side projects, with what each one is and what it shows', true)}
           {area('targets', 'What you are looking for', 'Titles, level, remote or where, pay floor, kinds of company, what to avoid')}
-          {area('voice', 'How your letters should sound (optional)', 'Direct, a little dry, no corporate phrases. Paste a paragraph you wrote if you have one')}
+          {area('voice', 'How to pitch you, and how letters should sound (optional)', 'What to lead with, the argument for hiring you, and the tone. For example: lead with my own product, keep agency work to one paragraph, blunt and plain')}
           <div className={s.acts}>
             <button type="submit" aria-disabled={!dirty} className={`${s.btn} ${s.btnFill} ${dirty ? '' : s.dim}`}>{saving ? 'Saving…' : 'Save'}</button>
             {saved && <span className={`${s.sub} ${s.ok}`} role="status">Saved</span>}

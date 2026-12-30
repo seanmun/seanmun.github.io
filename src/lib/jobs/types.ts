@@ -11,7 +11,7 @@ export type Profile = {
   voice: string; // how the letters should sound
 };
 export const EMPTY_PROFILE: Profile = { resume: '', projects: '', targets: '', voice: '' };
-export const PROFILE_MAX = { resume: 40_000, projects: 20_000, targets: 4_000, voice: 2_000 } as const;
+export const PROFILE_MAX = { resume: 40_000, projects: 20_000, targets: 4_000, voice: 4_000 } as const;
 
 // Where a position stands. Closed covers rejected, withdrawn and expired
 export const STATUSES = ['new', 'applied', 'interview', 'offer', 'closed'] as const;
