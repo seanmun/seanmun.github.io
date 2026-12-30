@@ -26,7 +26,18 @@ const MAX_YAW = 0.42; // radians — enough to clearly look your way, not a full
 const MAX_PITCH = 0.2;
 const IDLE_AFTER_MS = 3500;
 
-export function LivingPortrait({ className = '' }: { className?: string }) {
+// A point on screen to look at until a time (performance.now() based). While
+// it is live it outranks the cursor: the Deck uses it to watch cards being dealt
+export interface PortraitGaze { x: number; y: number; until: number }
+
+export interface LivingPortraitProps {
+  className?: string;
+  frameHeight?: number; // model units visible top to bottom
+  focusY?: number;
+  gaze?: React.RefObject<PortraitGaze | null>;
+}
+
+export function LivingPortrait({ className = '', frameHeight = FRAME_HEIGHT, focusY = FOCUS_Y, gaze }: LivingPortraitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,9 +65,9 @@ export function LivingPortrait({ className = '' }: { className?: string }) {
     scene.add(key);
 
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 100);
-    const distance = (FRAME_HEIGHT / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    camera.position.set(0, FOCUS_Y, distance);
-    camera.lookAt(0, FOCUS_Y, 0);
+    const distance = (frameHeight / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    camera.position.set(0, focusY, distance);
+    camera.lookAt(0, focusY, 0);
 
     const pivot = new THREE.Group();
     scene.add(pivot);
@@ -89,15 +100,18 @@ export function LivingPortrait({ className = '' }: { className?: string }) {
     let targetPitch = 0;
     let lastPointerAt = -Infinity;
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+    const lookAt = (x: number, y: number) => {
       const rect = host.getBoundingClientRect();
-      const dx = e.clientX - (rect.left + rect.width / 2);
-      const dy = e.clientY - (rect.top + rect.height / 2);
+      const dx = x - (rect.left + rect.width / 2);
+      const dy = y - (rect.top + rect.height / 2);
       // Scale by the viewport so the head tracks across the whole page
       targetYaw = THREE.MathUtils.clamp((dx / (window.innerWidth * 0.5)) * MAX_YAW, -MAX_YAW, MAX_YAW);
       targetPitch = THREE.MathUtils.clamp((dy / (window.innerHeight * 0.5)) * MAX_PITCH, -MAX_PITCH, MAX_PITCH);
       lastPointerAt = performance.now();
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      lookAt(e.clientX, e.clientY);
     };
     if (canHover && !reduceMotion) window.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -119,6 +133,8 @@ export function LivingPortrait({ className = '' }: { className?: string }) {
       last = now;
       if (!reduceMotion) {
         const t = now / 1000;
+        const point = gaze?.current;
+        if (point && now < point.until) lookAt(point.x, point.y);
         if (now - lastPointerAt > IDLE_AFTER_MS) {
           // Nobody steering: slow, unhurried glances
           targetYaw = 0.2 * Math.sin(t * 0.35) + 0.06 * Math.sin(t * 0.9);
@@ -159,7 +175,7 @@ export function LivingPortrait({ className = '' }: { className?: string }) {
       renderer.dispose();
       canvas.remove();
     };
-  }, []);
+  }, [frameHeight, focusY, gaze]);
 
   // Decorative: the photo underneath carries the alt text
   return <div ref={hostRef} aria-hidden="true" className={`living-portrait ${className}`} />;

@@ -9,9 +9,9 @@ import { useDeferredMount } from '@/hooks/useDeferredMount';
 
 const LivingPortrait = dynamic(() => import('./LivingPortrait').then((m) => m.LivingPortrait), { ssr: false });
 
-export function LivingPortraitLazy({ className = '' }: { className?: string }) {
+export function LivingPortraitLazy(props: import('./LivingPortrait').LivingPortraitProps) {
   const placeholderRef = useRef<HTMLDivElement>(null);
   const enabled = useDeferredMount(placeholderRef);
 
-  return enabled ? <LivingPortrait className={className} /> : <div ref={placeholderRef} className="hidden" aria-hidden="true" />;
+  return enabled ? <LivingPortrait {...props} /> : <div ref={placeholderRef} className="hidden" aria-hidden="true" />;
 }
