@@ -273,18 +273,20 @@ export class DeckEngine {
     this.busy = true;
   }
 
-  close() {
-    if (this.busy || this.mode !== 'detail') return;
+  /** Resolves true once the open card is back on the table; false if nothing was open to close.
+   *  refocus: false leaves focus alone, for callers that are about to send it somewhere else. */
+  close(refocus = true): Promise<boolean> {
+    if (this.busy || this.mode !== 'detail') return Promise.resolve(false);
     const was = this.current;
     this.current = null;
     this.mode = 'home';
     this.o.onOpenChange(null);
-    this.lock(
-      this.layout({ stagger: 40, arc: 80 }).then(() => {
-        document.documentElement.style.overflow = '';
-        was?.mover.focus({ preventScroll: true });
-      })
-    );
+    const done = this.layout({ stagger: 40, arc: 80 }).then(() => {
+      document.documentElement.style.overflow = '';
+      if (refocus) was?.mover.focus({ preventScroll: true });
+    });
+    this.lock(done);
+    return done.then(() => true);
   }
 
   next(step = 1) {

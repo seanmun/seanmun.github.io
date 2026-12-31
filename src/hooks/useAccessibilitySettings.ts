@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { ThemeName } from '@/config/themes';
+import { THEME_EVENT } from '@/lib/site-theme';
 
 interface AccessibilitySettings {
   fontSize: 'small' | 'medium' | 'large';
@@ -49,10 +50,21 @@ export function useAccessibilitySettings() {
       }
     };
 
+    // A theme switched from elsewhere on the page (see site-theme.ts)
+    const handleTheme = (e: Event) => {
+      const theme = (e as CustomEvent<ThemeName>).detail;
+      chosen.current = true;
+      setSettings(prev => (prev.theme === theme ? prev : { ...prev, theme }));
+    };
+
     mediaQuery.addEventListener('change', handleChange);
+    window.addEventListener(THEME_EVENT, handleTheme);
     setIsInitialized(true);
 
-    return () => mediaQuery.removeEventListener('change', handleChange);
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+      window.removeEventListener(THEME_EVENT, handleTheme);
+    };
   }, []);
 
   useEffect(() => {

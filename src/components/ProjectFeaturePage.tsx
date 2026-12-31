@@ -4,6 +4,7 @@
 // the clicked card's position (FLIP via rect stashed in sessionStorage by
 // ProjectCardsGrid); the rest of the content rises in staggered below it.
 
+import { AmberSwitch } from '@/components/ui/AmberSwitch';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -176,6 +177,15 @@ function DetailSectionBlock({ section, compact = false }: { section: ProjectDeta
       {section.footer && (
         <p className="leading-relaxed text-gray-700 dark:text-gray-300">{section.footer}</p>
       )}
+      {section.links && section.links.length > 0 && (
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+          {section.links.map((link) => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 font-medium" style={{ color: 'var(--accent)' }}>
+              {link.label} →
+            </a>
+          ))}
+        </p>
+      )}
     </div>
   );
 }
@@ -305,7 +315,7 @@ export function ProjectFeaturePage({ project, gitStats }: ProjectFeaturePageProp
 
   const primaryCta = (() => {
     if (content.callToAction?.primary) return content.callToAction.primary;
-    if (project.triggerAmberModal) return { label: 'Try Amber Mode', url: '/?section=amber' };
+    if (project.triggerAmberModal) return null; // the switch below takes its place
     if (project.link) {
       return project.link.includes('github.com')
         ? { label: 'View on GitHub', url: project.link }
@@ -324,6 +334,12 @@ export function ProjectFeaturePage({ project, gitStats }: ProjectFeaturePageProp
 
   const ctaButtons = (
     <div className="flex flex-col sm:flex-row gap-3">
+      {project.triggerAmberModal && (
+        <AmberSwitch
+          style={{ backgroundColor: 'var(--accent)', color: 'white' }}
+          className="flex items-center justify-center px-6 py-3 rounded-lg transition-colors font-medium hover:opacity-90"
+        />
+      )}
       {primaryCta && (
         <button
           onClick={() => openUrl(primaryCta.url)}

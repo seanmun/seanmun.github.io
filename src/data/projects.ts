@@ -38,6 +38,7 @@ export interface ProjectDetailSection {
   media?: ProjectMedia[];
   bullets?: string[];
   footer?: string;
+  links?: { label: string; url: string }[]; // outside links shown at the end of the section
 }
 
 // One bot/agent on a multi-tenant roster page (e.g. Agent Army): rendered
@@ -1199,15 +1200,27 @@ export const projects: Project[] = [
         height: 687,
         alt: "The seanmun.com home page in Amber Mode: warm amber background, dark brown text and orange accents in place of white and blue"
       },
-      overview: "A warm screen theme for the hours before bed. Amber Mode replaces the whites and blues of a normal page with amber tones, and it is built into this site: open the settings menu in the corner and switch it on.",
+      overview: "A warm screen theme for the hours before bed. Amber Mode replaces the whites and blues of a normal page with amber tones, and it is built into this site: switch it on with the button on this page, or from the settings menu in the corner.",
       detailSections: [
         {
           heading: "The idea",
-          body: "Blue light, especially in the 450–490nm range, suppresses melatonin more than other wavelengths, so a bright white page late at night works against sleep. The usual fix is a night filter laid over a page that was designed for daylight. Amber Mode is a theme in its own right: every background, text colour and accent was chosen for the warm palette, so the page stays readable instead of looking like it sits behind orange glass. It was inspired by the Daylight Computer."
+          body: "Blue light, especially in the 450–490nm range, suppresses melatonin more than other wavelengths, so a bright white page late at night works against sleep. The usual fix is a night filter laid over a page that was designed for daylight. Amber Mode is a theme in its own right: every background, text colour and accent was chosen for the warm palette, so the page stays readable instead of looking like it sits behind orange glass. It was inspired by the Daylight Computer.",
+          links: [{ label: "Daylight Computer Co.", url: "https://daylightcomputer.com/" }]
+        },
+        {
+          heading: "Why less blue light",
+          bullets: [
+            "Better sleep quality and falling asleep faster",
+            "Less eye strain when reading at night",
+            "Supports your natural circadian rhythm",
+            "May help prevent digital eye strain headaches"
+          ]
         },
         {
           heading: "Measured, not guessed",
           body: "I pointed a light spectrum analyzer at the screen in each of the site's three modes and recorded what actually came out. Each chart is scaled to its own tallest peak. In light and dark mode that peak is blue, standing well above everything else. In Amber Mode the balance flips: yellow becomes the tallest, and blue falls to roughly 60% of it. Blue is reduced, not removed.",
+          footer: "The readings were taken with a handheld light spectrum analyzer held to the screen, which measures the wavelengths the display actually puts out in each mode. If you want to measure your own screen, it is the one linked below.",
+          links: [{ label: "The spectrum analyzer I used", url: "https://amzn.to/40AqBZu" }],
           media: [
             { type: "image", src: "/Accessibility/Light.jpg", width: 1063, height: 556, alt: "Spectrum analyzer reading of the screen in light mode: the tallest peak is blue, near 460nm, with green through red at about 65% of it", caption: "Light mode: blue is the tallest peak." },
             { type: "image", src: "/Accessibility/Dark.jpg", width: 1070, height: 552, alt: "Spectrum analyzer reading of the screen in dark mode: the same shape as light mode, with blue the tallest peak", caption: "Dark mode: the same shape, blue still on top." },

@@ -19,6 +19,7 @@ import { CertsModal } from '@/components/modals/CertsModal';
 import { AIModal } from '@/components/modals/AIModal';
 import type { ProjectDetailSection, ProjectImage } from '@/data/projects';
 import { AccessibilityMenu } from '@/components/AccessibilityMenu';
+import { AmberSwitch } from '@/components/ui/AmberSwitch';
 import { SmokeBackgroundLazy } from '@/components/ui/SmokeBackgroundLazy';
 import { FeatureMedia } from '@/components/ui/FeatureMedia';
 import { deck, projectCount, suits, suitCount, type DeckCard, type Suit } from './deckData';
@@ -26,6 +27,7 @@ import { DeckEngine } from './engine';
 import { MeCard, type MeStat } from './MeCard';
 import { services } from '@/data/services';
 import { CommitYear } from './CommitYear';
+import { DeckContact } from './DeckContact';
 import type { ContributionYear } from '@/lib/github-calendar';
 import { PrivacyModal } from '@/components/modals/PrivacyModal';
 import { SpinningMarkLazy } from '@/components/ui/SpinningMarkLazy';
@@ -149,6 +151,11 @@ function SheetSection({ section, label, compact = false }: { section: ProjectDet
         <ul>{section.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>
       )}
       {section.footer && <p>{section.footer}</p>}
+      {section.links && section.links.length > 0 && (
+        <p className={styles.sectionLinks}>
+          {section.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} →</a>)}
+        </p>
+      )}
     </>
   );
   if (compact) return (<div><h4 className={styles.subTitle}>{section.heading}</h4>{body}</div>);
@@ -234,7 +241,7 @@ function Services() {
 const SUIT_VAR: Record<Suit, string> = { ai: 'var(--ai)', sport: 'var(--sport)', world: 'var(--world)', lab: 'var(--lab)', special: 'var(--ink)' };
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
-function Sheet({ card }: { card: DeckCard }) {
+function Sheet({ card, onContact }: { card: DeckCard; onContact: () => void }) {
   const p = card.project;
   const content = p?.modalContent;
   const cta = content?.callToAction;
@@ -251,13 +258,16 @@ function Sheet({ card }: { card: DeckCard }) {
       <h2 className={styles.sheetTitle}>{card.title}</h2>
       <p className={styles.lead}>{lead}</p>
       <div className={styles.cta}>
-        {primary && (primary.url.startsWith('/') ? (
+        {p?.triggerAmberModal && <AmberSwitch className={`${styles.btn} ${styles.solid}`} />}
+        {primary && (primary.url.endsWith('#work-with-me') ? (
+          <button className={`${styles.btn} ${styles.solid}`} type="button" onClick={onContact}>{primary.label}</button>
+        ) : primary.url.startsWith('/') ? (
           <Link className={`${styles.btn} ${styles.solid}`} href={primary.url}>{primary.label}</Link>
         ) : (
           <a className={`${styles.btn} ${styles.solid}`} href={primary.url} target="_blank" rel="noopener noreferrer">{primary.label}</a>
         ))}
         {card.kind === 'project' && (
-          <Link className={`${styles.btn} ${styles.ghost}`} href="/#work-with-me">Work with me</Link>
+          <button className={`${styles.btn} ${styles.ghost}`} type="button" onClick={onContact}>Work with me</button>
         )}
       </div>
       {content?.heroMedia && <FeatureMedia media={content.heroMedia} eager />}
@@ -320,6 +330,14 @@ export default function DeckPage({ stats, year }: { stats: MeStat[]; year?: Cont
   const [filter, setFilter] = useState<Suit | 'all'>('all');
   const [modal, setModalState] = useState<'resume' | 'skills' | 'ai' | null>(null);
   const [privacy, setPrivacy] = useState(false);
+  // Every "Work with me" on the page lands on the form: put any open card back first
+  const goContact = useCallback(async () => {
+    // Put an open card back first; the engine then leaves focus alone so the form can have it
+    await engine.current?.close(false);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('work-with-me')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(() => document.getElementById('deck-contact-name')?.focus({ preventScroll: true }), calm ? 0 : 700);
+  }, []);
   const setModal = useCallback((m: 'resume' | 'skills' | 'ai' | null) => {
     if (m) trackModalOpen(getVisitorId(), MODAL_NAMES[m]);
     setModalState(m);
@@ -413,7 +431,7 @@ export default function DeckPage({ stats, year }: { stats: MeStat[]; year?: Cont
           <h1 className={styles.h1}>I turn wild ideas into working products.</h1>
           <Services />
           <div className={styles.heroCta}>
-            <Link className={`${styles.btn} ${styles.solid}`} href="/#work-with-me">Work with me</Link>
+            <button className={`${styles.btn} ${styles.solid}`} type="button" onClick={goContact}>Work with me</button>
             <button className={`${styles.btn} ${styles.ghost}`} type="button" onClick={() => engine.current?.shuffle()}>Shuffle the deck</button>
           </div>
           <nav className={styles.links} aria-label="About Sean">
@@ -470,6 +488,8 @@ export default function DeckPage({ stats, year }: { stats: MeStat[]; year?: Cont
         ))}
       </main>
 
+      <DeckContact />
+
       {year && <CommitYear year={year} />}
 
       <footer className={styles.foot}>
@@ -498,7 +518,7 @@ export default function DeckPage({ stats, year }: { stats: MeStat[]; year?: Cont
           </div>
         </div>
         <article className={styles.sheet} ref={sheet} tabIndex={-1} aria-label={shown ? shown.title : undefined}>
-          {shown && <Sheet card={shown} />}
+          {shown && <Sheet card={shown} onContact={goContact} />}
         </article>
       </div>
 
