@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   // Retired project slugs from the Agent Army consolidation
   async redirects() {
     return [
+      // The Deck was trialled here before it became the home page
+      { source: '/reskin', destination: '/', permanent: true },
       {
         source: '/projects/fantasy-league-bot',
         destination: '/projects/agent-army',

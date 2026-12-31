@@ -1,24 +1,21 @@
-// src/app/page.tsx
-import fs from 'fs';
-import path from 'path';
-import ClientWrapper from '@/components/ClientWrapper';
-import { getGitStats } from '@/lib/github-stats';
+// File: src/app/page.tsx
+// Purpose: The home page: the Deck, every project as a card on the table.
+// Title, description and share image come from the root layout.
 
-// Refresh GitHub commit stats hourly
+import DeckPage from '@/components/deck/DeckPage';
+import { projects } from '@/data/projects';
+import { getGitStats } from '@/lib/github-stats';
+import { getContributionYear } from '@/lib/github-calendar';
+
+// Commit count on the back of card 00; refresh hourly
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  // Read images directory and get all image files
-  const imagesDirectory = path.join(process.cwd(), 'public/images');
-  const galleryImages = fs.readdirSync(imagesDirectory)
-    // Filter for image files only
-    .filter(file => /\.(jpg|jpeg|png|gif)$/i.test(file))
-    // Add the /images/ prefix to each filename
-    .map(file => `/images/${file}`);
-
-  const gitStats = await getGitStats();
-
-  return (
-    <ClientWrapper galleryImages={galleryImages} gitStats={gitStats} />
-  );
+  const [git, year] = await Promise.all([getGitStats(), getContributionYear()]);
+  const stats = [
+    { value: String(projects.length), label: 'Projects' },
+    { value: String(projects.filter((p) => p.status === 'Prod').length), label: 'In production' },
+    ...(git ? [{ value: git.totalCommits.toLocaleString('en-US'), label: 'Commits' }] : []),
+  ];
+  return <DeckPage stats={stats} year={year} />;
 }

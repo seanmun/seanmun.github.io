@@ -1,6 +1,6 @@
 'use client';
 // File: src/components/deck/DeckPage.tsx
-// Purpose: The Deck reskin, on trial at /reskin. Every project is a card:
+// Purpose: The Deck, the site's home page. Every project is a card:
 // the deck deals itself onto the table, cards lean toward the pointer, and
 // picking one docks it on the left while its project page slides in.
 //
@@ -17,7 +17,7 @@ import type { ThemeName } from '@/config/themes';
 import { ResumeModal } from '@/components/modals/ResumeModal';
 import { CertsModal } from '@/components/modals/CertsModal';
 import { AIModal } from '@/components/modals/AIModal';
-import type { ProjectDetailSection, ProjectImage } from '@/data/projects';
+import { projects, type ProjectDetailSection, type ProjectImage } from '@/data/projects';
 import { AccessibilityMenu } from '@/components/AccessibilityMenu';
 import { AmberSwitch } from '@/components/ui/AmberSwitch';
 import { SmokeBackgroundLazy } from '@/components/ui/SmokeBackgroundLazy';
@@ -330,6 +330,20 @@ export default function DeckPage({ stats, year }: { stats: MeStat[]; year?: Cont
   const [filter, setFilter] = useState<Suit | 'all'>('all');
   const [modal, setModalState] = useState<'resume' | 'skills' | 'ai' | null>(null);
   const [privacy, setPrivacy] = useState(false);
+
+  // Old shared links from the previous home page: /?section=resume and friends
+  // open the same thing here, and project names go to their page
+  useEffect(() => {
+    const section = new URLSearchParams(window.location.search).get('section');
+    if (!section) return;
+    if (section === 'resume' || section === 'skills' || section === 'ai') setModalState(section);
+    else if (section === 'privacy') setPrivacy(true);
+    else {
+      const slug = section === 'amber' ? 'amber-mode' : section === 'ordinal' ? 'ordinalframe'
+        : projects.find((p) => p.slug === section || p.title.toLowerCase().replace(/\s+/g, '-') === section)?.slug;
+      if (slug) window.location.replace(`/projects/${slug}`);
+    }
+  }, []);
   // Every "Work with me" on the page lands on the form: put any open card back first
   const goContact = useCallback(async () => {
     // Put an open card back first; the engine then leaves focus alone so the form can have it
