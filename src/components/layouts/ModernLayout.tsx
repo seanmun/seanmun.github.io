@@ -106,7 +106,7 @@ export function ModernLayout({
             >
               <BandReveal sessionKey="hero-avatar-reveal" numBands={6} className="w-full h-full">
                 <Image
-                  src="/profile/smunley2019.png"
+                  src="/profile/sean-2026.jpg"
                   alt="Profile"
                   width={160}
                   height={160}

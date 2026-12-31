@@ -25,6 +25,8 @@ import { deck, projectCount, suits, suitCount, type DeckCard, type Suit } from '
 import { DeckEngine } from './engine';
 import { MeCard, type MeStat } from './MeCard';
 import { services } from '@/data/services';
+import { CommitYear } from './CommitYear';
+import type { ContributionYear } from '@/lib/github-calendar';
 import { PrivacyModal } from '@/components/modals/PrivacyModal';
 import { SpinningMarkLazy } from '@/components/ui/SpinningMarkLazy';
 import { getDeviceType, getVisitorId, trackEvent, trackModalOpen } from '@/lib/track-utils';
@@ -303,7 +305,7 @@ function Sheet({ card }: { card: DeckCard }) {
   );
 }
 
-export default function DeckPage({ stats }: { stats: MeStat[] }) {
+export default function DeckPage({ stats, year }: { stats: MeStat[]; year?: ContributionYear | null }) {
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pileHome = useRef<HTMLDivElement>(null);
   const pileDetail = useRef<HTMLDivElement>(null);
@@ -467,6 +469,8 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
           </div>
         ))}
       </main>
+
+      {year && <CommitYear year={year} />}
 
       <footer className={styles.foot}>
         <div className={styles.footMark}>

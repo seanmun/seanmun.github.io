@@ -109,7 +109,7 @@ export function MySpaceLayout({
                 <div className="flex flex-col md:flex-row gap-3">
                   <div className="flex justify-center md:justify-start">
                     <Image
-                      src="/profile/smunley2019.png"
+                      src="/profile/sean-2026.jpg"
                       alt="Profile"
                       width={180}
                       height={180}

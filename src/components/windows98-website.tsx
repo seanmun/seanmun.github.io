@@ -92,7 +92,7 @@ const Windows98Website = ({ galleryImages }: Windows98WebsiteProps) => {
           <div className="space-y-2">
             <div className="flex items-center gap-3 mb-3">
               <Image
-                src="/profile/smunley2019.png"
+                src="/profile/sean-2026.jpg"
                 alt="Profile"
                 width={64}
                 height={64}

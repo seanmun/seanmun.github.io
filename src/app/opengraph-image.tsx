@@ -19,8 +19,8 @@ const SERVICES = ['AI Systems', 'Product & MVP', 'CRM & Email', 'Devices'];
 // the page that serves it is still being built
 function profileDataUri() {
   try {
-    const file = fs.readFileSync(path.join(process.cwd(), 'public/profile/smunley2019.png'));
-    return `data:image/png;base64,${file.toString('base64')}`;
+    const file = fs.readFileSync(path.join(process.cwd(), 'public/profile/sean-2026.jpg'));
+    return `data:image/jpeg;base64,${file.toString('base64')}`;
   } catch {
     return null;
   }

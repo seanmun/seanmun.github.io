@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import DeckPage from '@/components/deck/DeckPage';
 import { projects } from '@/data/projects';
 import { getGitStats } from '@/lib/github-stats';
+import { getContributionYear } from '@/lib/github-calendar';
 
 // Commit count on the back of card 00; refresh hourly like the home page
 export const revalidate = 3600;
@@ -17,11 +18,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ReskinPage() {
-  const git = await getGitStats();
+  const [git, year] = await Promise.all([getGitStats(), getContributionYear()]);
   const stats = [
     { value: String(projects.length), label: 'Projects' },
     { value: String(projects.filter((p) => p.status === 'Prod').length), label: 'In production' },
     ...(git ? [{ value: git.totalCommits.toLocaleString('en-US'), label: 'Commits' }] : []),
   ];
-  return <DeckPage stats={stats} />;
+  return <DeckPage stats={stats} year={year} />;
 }

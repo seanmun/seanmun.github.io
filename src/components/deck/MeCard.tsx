@@ -146,7 +146,7 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
       <div className={styles.meTilt}>
         <div className={styles.meFlip} data-flipped={turned ? '1' : '0'}>
           <div className={styles.meFront} aria-hidden={turned}>
-            <div className={styles.meArt}><img src="/profile/smunley2019.png" alt="Sean Munley, black and white portrait" /></div>
+            <div className={styles.meArt}><img src="/profile/sean-2026.jpg" alt="Sean Munley, in glasses and a navy polo" /></div>
             <div className={styles.meFoil} />
             <div className={styles.meGlare} />
             {<LivingPortraitLazy className={styles.meBust} frameHeight={1.34} focusY={0.02} gaze={gaze} />}

@@ -1,7 +1,7 @@
 'use client';
 // File: src/components/ui/LivingPortrait.tsx
-// Purpose: The hero avatar as a 3D bust (public/models/portrait.glb, a
-// 0.54MB web copy of the Meshy export) that turns to look at the visitor's
+// Purpose: The hero avatar as a 3D bust (public/models/portrait-b.glb, a
+// 1.6MB web copy of the Meshy export) that turns to look at the visitor's
 // cursor, breathes, and drifts into slow glances when left alone.
 // The Meshy mesh is one solid shell with painted eyes — no eyeballs, lids
 // or rig — so the whole head turns; separate eyes and blinking would need
@@ -18,7 +18,14 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const MODEL_URL = '/models/portrait.glb';
+// The bust is taller than the frame callers were written for, so `frame` scales their framing
+// `exposure` dims the studio light: the colour bust washes out at full strength
+const MODEL = { url: '/models/portrait-b.glb', frame: 1.6, focus: 0, exposure: 0.62 };
+// For comparing: ?portrait=a (black and white, glasses) or ?portrait=old (the 2026 original)
+const TRIALS: Record<string, typeof MODEL> = {
+  a: { url: '/models/portrait-a.glb', frame: 1.6, focus: 0, exposure: 1 },
+  old: { url: '/models/portrait.glb', frame: 1, focus: 0, exposure: 1 },
+};
 const FOV = 30;
 const FRAME_HEIGHT = 1.2; // model units visible top to bottom: head and top of shoulders
 const FOCUS_Y = 0.08; // aim a touch above the bust's centre, at the face
@@ -49,6 +56,8 @@ export function LivingPortrait({ className = '', frameHeight = FRAME_HEIGHT, foc
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const model = TRIALS[new URLSearchParams(window.location.search).get('portrait') ?? ''] ?? MODEL;
+    renderer.toneMappingExposure = model.exposure;
     const canvas = renderer.domElement;
     canvas.style.width = '100%';
     canvas.style.height = '100%';
@@ -65,9 +74,9 @@ export function LivingPortrait({ className = '', frameHeight = FRAME_HEIGHT, foc
     scene.add(key);
 
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 100);
-    const distance = (frameHeight / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    camera.position.set(0, focusY, distance);
-    camera.lookAt(0, focusY, 0);
+    const distance = ((frameHeight * model.frame) / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    camera.position.set(0, focusY + model.focus, distance);
+    camera.lookAt(0, focusY + model.focus, 0);
 
     const pivot = new THREE.Group();
     scene.add(pivot);
@@ -86,7 +95,7 @@ export function LivingPortrait({ className = '', frameHeight = FRAME_HEIGHT, foc
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
     let disposed = false;
-    loader.load(MODEL_URL, (gltf) => {
+    loader.load(model.url, (gltf) => {
       if (disposed) return;
       const model = gltf.scene;
       const box = new THREE.Box3().setFromObject(model);
