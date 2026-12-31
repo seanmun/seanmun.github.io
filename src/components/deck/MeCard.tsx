@@ -32,6 +32,8 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
   const [roomy, setRoomy] = useState(false);
   const [big, setBig] = useState(false);
   const bigRef = useRef(false);
+  // Face down, the card holds nearly still so its links stay where they are
+  const turnedRef = useRef(false);
 
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 761px)');
@@ -70,7 +72,8 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
       const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
       const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
       if (Math.abs(dx) <= 0.5 && Math.abs(dy) <= 0.5) {
-        trx = -dy * 22; tryy = dx * 22; th = 1; tmx = dx + 0.5; tmy = dy + 0.5;
+        const k = turnedRef.current ? 0.18 : 1;
+        trx = -dy * 22 * k; tryy = dx * 22 * k; th = 1; tmx = dx + 0.5; tmy = dy + 0.5;
       } else {
         const f = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 3);
         trx = -clamp(dy, -1, 1) * 10 * f; tryy = clamp(dx, -1, 1) * 10 * f; th = 0;
@@ -131,6 +134,7 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
 
   const held = roomy || big;
   const turned = flipped && held;
+  useEffect(() => { turnedRef.current = turned; }, [turned]);
   const putDown = () => { setBig(false); setFlipped(false); };
   // The modals open over the page, so a held-up card goes back down first
   const openModal = (name: 'resume' | 'skills' | 'ai') => { if (big) putDown(); onModal(name); };
@@ -140,13 +144,7 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
     {!roomy && <div className={styles.meShade} data-on={big ? '1' : '0'} onClick={putDown} aria-hidden="true" />}
     <div className={styles.me} ref={card} data-big={big ? '1' : '0'}>
       <div className={styles.meTilt}>
-        {/* A click anywhere on the back that is not a link turns it face up again:
-            the card is still leaning toward the pointer, so the small button is easy to miss */}
-        <div
-          className={styles.meFlip}
-          data-flipped={turned ? '1' : '0'}
-          onClick={(e) => { if (turned && !(e.target as HTMLElement).closest('a, button')) setFlipped(false); }}
-        >
+        <div className={styles.meFlip} data-flipped={turned ? '1' : '0'}>
           <div className={styles.meFront} aria-hidden={turned}>
             <div className={styles.meArt}><img src="/profile/smunley2019.png" alt="Sean Munley, black and white portrait" /></div>
             <div className={styles.meFoil} />
@@ -155,7 +153,7 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
             <div className={styles.meInfo}>
               <span className={styles.meNo}>00</span>
               <span className={styles.meName}>Sean Munley</span>
-              <span className={styles.meTag}>THE BUILDER</span>
+              <span className={styles.meTag}>AI MAESTRO</span>
             </div>
             <button
               type="button"
@@ -168,9 +166,10 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
             </button>
           </div>
           <div className={styles.meBack} aria-hidden={!turned}>
-            <div className={styles.meBackHead}>
+            {/* The whole header turns the card face up again; a missed link below it does nothing */}
+            <div className={styles.meBackHead} onClick={() => setFlipped(false)}>
               <div>
-                <div className={styles.meTag}>CARD 00 · THE BUILDER</div>
+                <div className={styles.meTag}>CARD 00 · AI MAESTRO</div>
                 <div className={styles.meBackName}>Sean Munley</div>
               </div>
               <button type="button" className={styles.meBackTurn} tabIndex={turned ? 0 : -1} onClick={() => setFlipped(false)} aria-label="Turn the card back">

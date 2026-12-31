@@ -60,6 +60,7 @@ export const connections: Connection[] = [
   { source: 'Kinetic.email', target: 'OrdinalFrame', type: 'business', label: 'Email updates for ordinal activity' },
   { source: 'Kinetic.email', target: 'Rocket Pool Tour', type: 'business', label: 'Email platform for tour updates' },
   { source: 'RumbleRaffle.com', target: 'Money Never Sleeps', type: 'business', label: 'Gaming league crossover' },
+  { source: 'Bolt', target: 'Kinetic.email', type: 'business', label: 'The game that markets the platform' },
 
   // Fantasy Sports Ecosystem
   { source: 'Money Never Sleeps', target: 'DraftDayTrades.com', type: 'fantasy-sports', label: 'Draft day prediction pools' },

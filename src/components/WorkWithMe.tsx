@@ -6,37 +6,10 @@
 // collapsed until opened.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Sparkles, Rocket, MailPlus, Cpu } from 'lucide-react';
 import { ContactForm } from './ContactForm';
+import { services } from '@/data/services';
 
 const ROTATE_MS = 6000;
-
-const services = [
-  {
-    icon: Sparkles,
-    title: 'AI Systems & Consulting',
-    blurb:
-      'RAG pipelines, agents, and AI features wired into real products — or a clear-eyed roadmap for where AI actually helps your business.',
-  },
-  {
-    icon: Rocket,
-    title: 'Product & MVP Builds',
-    blurb:
-      'From napkin sketch to deployed app: design, full-stack build, auth, data, and launch. Weeks, not quarters.',
-  },
-  {
-    icon: MailPlus,
-    title: 'CRM & Email Systems',
-    blurb:
-      'My deepest expertise: kinetic email, marketing automation, and CRM architecture for teams that live in the inbox.',
-  },
-  {
-    icon: Cpu,
-    title: 'Devices & Experiments',
-    blurb:
-      'Physical builds and weird ideas: connected displays, Raspberry Pi hardware, bots, and things that don’t exist yet.',
-  },
-];
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;

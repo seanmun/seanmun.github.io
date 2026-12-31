@@ -17,13 +17,17 @@ import type { ThemeName } from '@/config/themes';
 import { ResumeModal } from '@/components/modals/ResumeModal';
 import { CertsModal } from '@/components/modals/CertsModal';
 import { AIModal } from '@/components/modals/AIModal';
-import type { ProjectDetailSection } from '@/data/projects';
+import type { ProjectDetailSection, ProjectImage } from '@/data/projects';
 import { AccessibilityMenu } from '@/components/AccessibilityMenu';
 import { SmokeBackgroundLazy } from '@/components/ui/SmokeBackgroundLazy';
 import { FeatureMedia } from '@/components/ui/FeatureMedia';
 import { deck, projectCount, suits, suitCount, type DeckCard, type Suit } from './deckData';
 import { DeckEngine } from './engine';
 import { MeCard, type MeStat } from './MeCard';
+import { services } from '@/data/services';
+import { PrivacyModal } from '@/components/modals/PrivacyModal';
+import { SpinningMarkLazy } from '@/components/ui/SpinningMarkLazy';
+import { getDeviceType, getVisitorId, trackEvent, trackModalOpen } from '@/lib/track-utils';
 import type { PortraitGaze } from '@/components/ui/LivingPortrait';
 import styles from './deck.module.css';
 
@@ -39,8 +43,21 @@ const GLYPH: Record<string, React.ReactNode> = {
   lab: <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" />,
   special: <path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.400l6-.8z" />,
   bot: (<><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M12 8V4M8 4h8M2 13v3M22 13v3" /><circle cx="9" cy="14" r="1" /><circle cx="15" cy="14" r="1" /></>),
+  plus: <path d="M12 4v16M4 12h16" />,
   spark: <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />,
 };
+
+// The blank card's pencil strip: [path, how far into the hover it starts drawing]
+const SKETCH: [string, number][] = [
+  ['M28 78a16 16 0 1 1 20 0c-2 2-3 4-3 7H31c0-3-1-5-3-7z', 0],
+  ['M32 90h12M34 95h8', 0.1],
+  ['M38 44v-6M18 62l-5-3M58 62l5-3M22 46l-4-4M54 46l4-4', 0.16],
+  ['M64 72c6-4 12-4 18 0M78 68l5 4-6 3', 0.26],
+  ['M92 48h36a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H92a4 4 0 0 1-4-4V52a4 4 0 0 1 4-4z', 0.34],
+  ['M94 56h32v18H94zM94 82h24M94 89h16', 0.44],
+  ['M136 72c6-4 12-4 18 0M150 68l5 4-6 3', 0.54],
+  ['M176 56l3.4 12.6L192 72l-12.6 3.4L176 88l-3.4-12.6L160 72l12.6-3.4z', 0.62],
+];
 
 function Glyph({ name }: { name: string }) {
   return (
@@ -63,6 +80,15 @@ function CardFront({ card }: { card: DeckCard }) {
   if (card.kind === 'blank') {
     return (
       <span className={`${styles.face} ${styles.front}`} data-kind="blank" data-suit="special">
+        <span className={styles.blankGrid} />
+        <span className={styles.top}><Glyph name="plus" /><span className={styles.no}>{card.no}</span></span>
+        {/* Idea, sketch, shipped: the strip draws itself as the card is hovered (or on a loop on touch screens) */}
+        <span className={styles.sketch}>
+          <svg aria-hidden="true" viewBox="6 30 192 76" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            {SKETCH.map(([d, at], i) => <path key={i} d={d} pathLength={1} style={{ '--d': at } as React.CSSProperties} />)}
+          </svg>
+          <span className={styles.sketchLabels}><b>IDEA</b><b>SKETCH</b><b>SHIPPED</b></span>
+        </span>
         <span className={styles.info}>
           <span className={styles.kind}>BLANK CARD · {card.no}</span>
           <span className={styles.title}>{card.title}</span>
@@ -133,6 +159,76 @@ function SheetSection({ section, label, compact = false }: { section: ProjectDet
   );
 }
 
+// Plain screenshots and photos that belong to a project or a bot, not to one section
+function Gallery({ images }: { images: ProjectImage[] }) {
+  return (
+    <div className={styles.gallery} data-count={Math.min(images.length, 3)}>
+      {images.map((img) => (
+        <figure key={img.src}>
+          <img src={img.src} alt={img.alt} loading="lazy" />
+          {img.caption && <figcaption>{img.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+const MODAL_NAMES = { resume: 'Resume', skills: 'Certifications', ai: 'AI Philosophy' } as const;
+
+// A card opened on the table is the same read as its /projects page, so it is
+// recorded the same way (and once per session, sharing that page's marker)
+function recordProjectView(card: DeckCard) {
+  const project = card.project;
+  if (card.kind !== 'project' || !project) return;
+  const cookieId = getVisitorId();
+  if (!cookieId) return;
+  try {
+    const key = `tracked-project-${project.slug}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch { return; }
+  trackEvent({ cookieId, eventType: 'pageview', path: `/projects/${project.slug}`, projectName: project.title, deviceType: getDeviceType(), referrer: document.referrer || 'direct' });
+}
+
+const SERVICE_MS = 6000;
+
+// What I do for clients, one at a time. All four sit in the same grid cell so
+// the hero never changes height; the rotation stops while it is hovered or focused.
+function Services() {
+  const [at, setAt] = useState(0);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setTimeout(() => setAt((n) => (n + 1) % services.length), SERVICE_MS);
+    return () => window.clearTimeout(id);
+  }, [at, held]);
+  return (
+    <div
+      className={styles.services}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      <div className={styles.serviceStack}>
+        {services.map((s, i) => (
+          <p key={s.title} className={styles.service} data-on={i === at ? '1' : undefined} aria-hidden={i !== at}>
+            <strong>{s.title}</strong>
+            <span>{s.blurb}</span>
+          </p>
+        ))}
+      </div>
+      <div className={styles.servicePips}>
+        {services.map((s, i) => (
+          <button key={s.title} type="button" className={styles.servicePip} aria-label={s.title} aria-pressed={i === at} onClick={() => setAt(i)}>
+            <s.icon aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const SUIT_VAR: Record<Suit, string> = { ai: 'var(--ai)', sport: 'var(--sport)', world: 'var(--world)', lab: 'var(--lab)', special: 'var(--ink)' };
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
@@ -166,12 +262,14 @@ function Sheet({ card }: { card: DeckCard }) {
       {content?.overview && p && content.overview !== p.description && !content.detailSections?.length && (
         <p className={styles.prose}>{p.description}</p>
       )}
+      {content?.images && content.images.length > 0 && !content.heroMedia && <Gallery images={content.images} />}
       {content?.detailSections?.map((s, i) => <SheetSection key={i} section={s} label={`MOVE ${pad(i + 1)}`} />)}
       {content?.roster?.map((bot) => (
         <section className={styles.section} key={bot.name}>
           <div className={styles.move}>{bot.status ? bot.status.toUpperCase() : 'AGENT'}</div>
           <h3 className={styles.sectionTitle}>{bot.name}</h3>
           <p>{bot.tagline}</p>
+          {bot.images && bot.images.length > 0 && <Gallery images={bot.images} />}
           {bot.sections.map((s, i) => <SheetSection key={i} section={s} compact />)}
         </section>
       ))}
@@ -185,6 +283,7 @@ function Sheet({ card }: { card: DeckCard }) {
         <section className={styles.section} key={i}>
           <h3 className={styles.sectionTitle}>{s.title}</h3>
           <p>{s.content}</p>
+          {s.image && <Gallery images={[s.image]} />}
         </section>
       ))}
       {content?.plannedFeatures && content.plannedFeatures.length > 0 && (
@@ -217,7 +316,30 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
   // The sheet keeps showing the last card while it slides away
   const [shownIndex, setShownIndex] = useState<number | null>(null);
   const [filter, setFilter] = useState<Suit | 'all'>('all');
-  const [modal, setModal] = useState<'resume' | 'skills' | 'ai' | null>(null);
+  const [modal, setModalState] = useState<'resume' | 'skills' | 'ai' | null>(null);
+  const [privacy, setPrivacy] = useState(false);
+  const setModal = useCallback((m: 'resume' | 'skills' | 'ai' | null) => {
+    if (m) trackModalOpen(getVisitorId(), MODAL_NAMES[m]);
+    setModalState(m);
+  }, []);
+
+  // The visit itself, as the home page records it: once per session on arrival,
+  // and how long they stayed when they leave
+  useEffect(() => {
+    const cookieId = getVisitorId();
+    if (!cookieId) return;
+    const arrived = Date.now();
+    const base = { cookieId, eventType: 'pageview' as const, deviceType: getDeviceType(), referrer: document.referrer || 'direct' };
+    try {
+      if (!sessionStorage.getItem('hasTrackedPageview')) {
+        sessionStorage.setItem('hasTrackedPageview', 'true');
+        trackEvent(base);
+      }
+    } catch { /* storage blocked */ }
+    const leaving = () => { trackEvent({ ...base, timeOnSite: Math.floor((Date.now() - arrived) / 1000) }); };
+    window.addEventListener('beforeunload', leaving);
+    return () => window.removeEventListener('beforeunload', leaving);
+  }, []);
   // The modals style themselves from the theme name. The settings menu owns
   // the theme, so read what it put on <html> instead of running a second copy
   const [theme, setTheme] = useState<ThemeName>('default');
@@ -243,6 +365,7 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
       onOpenChange: (i) => {
         setOpenIndex(i);
         if (i !== null) {
+          recordProjectView(deck[i]);
           setShownIndex(i);
           if (sheet.current) sheet.current.scrollTop = 0;
         }
@@ -286,7 +409,7 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
           </div>
           <p className={styles.roles}>Product builder · AI systems · CRM &amp; martech</p>
           <h1 className={styles.h1}>I turn wild ideas into working products.</h1>
-          <p className={styles.lede}>Thirteen of them are on the table. Pick a card.</p>
+          <Services />
           <div className={styles.heroCta}>
             <Link className={`${styles.btn} ${styles.solid}`} href="/#work-with-me">Work with me</Link>
             <button className={`${styles.btn} ${styles.ghost}`} type="button" onClick={() => engine.current?.shuffle()}>Shuffle the deck</button>
@@ -311,11 +434,12 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
             key={s.id}
             type="button"
             className={styles.suit}
+            data-track={`Deck filter: ${s.label}`}
             aria-pressed={filter === s.id}
             style={{ '--c': s.id === 'all' ? 'transparent' : `var(--${s.id})` } as React.CSSProperties}
             onClick={() => pickSuit(s.id)}
           >
-            {s.id !== 'all' && <i />}
+            {s.id !== 'all' && <Glyph name={s.id} />}
             {s.label} · {suitCount(s.id)}
           </button>
         ))}
@@ -328,6 +452,7 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
               type="button"
               className={styles.mover}
               data-mover
+              data-track={`${card.title} card`}
               aria-label={card.kind === 'classified' ? 'Classified card, face down' : `Open ${card.title}`}
               onClick={() => engine.current?.press(i)}
             >
@@ -343,7 +468,19 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
         ))}
       </main>
 
-      <footer className={styles.foot}>A trial of the reskin. The live site is unchanged.</footer>
+      <footer className={styles.foot}>
+        <div className={styles.footMark}>
+          <SpinningMarkLazy decorative whenVisible className={styles.footS} />
+          <span>&copy; 2026 seanmun.com</span>
+          <span className={styles.footDot} aria-hidden="true">·</span>
+          <span>Designed and built by Sean Munley</span>
+        </div>
+        <div className={styles.footLinks}>
+          <button type="button" onClick={() => { trackModalOpen(getVisitorId(), 'Privacy Policy'); setPrivacy(true); }}>Privacy Policy</button>
+          <a href="https://github.com/seanmun" target="_blank" rel="noopener noreferrer" aria-label="Visit Sean's GitHub Profile" data-track="GitHub Footer"><Github aria-hidden="true" /></a>
+          <a href="https://www.linkedin.com/in/sean-munley/" target="_blank" rel="noopener noreferrer" aria-label="Visit Sean's LinkedIn" data-track="LinkedIn Footer"><Linkedin aria-hidden="true" /></a>
+        </div>
+      </footer>
 
       <div className={styles.detail} aria-hidden={!open}>
         <div className={styles.detailLeft}>
@@ -363,6 +500,7 @@ export default function DeckPage({ stats }: { stats: MeStat[] }) {
 
       <ResumeModal isOpen={modal === 'resume'} onClose={() => setModal(null)} settings={{ theme }} />
       <CertsModal isOpen={modal === 'skills'} onClose={() => setModal(null)} settings={{ theme }} />
+      <PrivacyModal isOpen={privacy} onClose={() => setPrivacy(false)} theme={theme} />
       <AIModal isOpen={modal === 'ai'} onClose={() => setModal(null)} settings={{ theme }} />
     </div>
   );

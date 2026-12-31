@@ -19,7 +19,8 @@ import {
   Smile,
   Clapperboard,
   MailX,
-  Snowflake
+  Snowflake,
+  Gamepad2
 } from 'lucide-react';
 
 const iconMap = {
@@ -40,7 +41,8 @@ const iconMap = {
   Smile,
   Clapperboard,
   MailX,
-  Snowflake
+  Snowflake,
+  Gamepad2
 };
 
 interface ProjectIconProps {

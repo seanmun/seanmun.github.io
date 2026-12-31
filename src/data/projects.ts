@@ -228,6 +228,108 @@ export const projects: Project[] = [
     }
   },
   {
+    title: "Bolt",
+    slug: "bolt",
+    description: "A free 3D browser game that works as Kinetic.email's ad channel. Bolt, the Kinetic lightning-bolt mascot, carries one email from the Deploy button to the reader's click across five levels, and every level teaches a real email concept. Finish a run, post your score to the leaderboard, share it on LinkedIn, and claim a Kinetic account with free credits.",
+    iconName: "Gamepad2",
+    link: "https://bolt.kinetic.email/",
+    ariaLabel: "Play Bolt",
+    status: "MVP",
+    techStack: ["React", "TypeScript", "Vite", "React Three Fiber", "three.js", "Tailwind CSS", "Meshy", "Vercel"],
+    repos: ["bolt"],
+    // Media lives in public/media/bolt: clips recorded from the live game
+    // (bolt.kinetic.email) in a desktop browser. Still wanted: a phone
+    // capture, and the results screen with the leaderboard.
+    modalContent: {
+      heroMedia: {
+        type: "video",
+        src: "/media/bolt/coldopen.mp4",
+        poster: "/media/bolt/title.jpg",
+        width: 1280,
+        height: 720,
+        alt: "The opening of Bolt: the neon BOLT title screen, then a sender at a Kinetic.email desk pressing Deploy, a tunnel, and Bolt being dressed in the parts of an email, labelled text/plain, text/html and text/x-amp-html"
+      },
+      overview: "A game instead of an ad. Bolt is a free 3D browser game, three or four minutes long, built to be shared on LinkedIn. You play the Kinetic.email mascot and carry one email from the Deploy button all the way to the reader's click.",
+      detailSections: [
+        {
+          heading: "A new kind of promotion",
+          body: "Software like Kinetic.email is usually promoted with a demo video and a gated PDF, and both get scrolled past. Bolt is a different channel: a game people choose to play, talk about, and pass along. The goal is a community around the game that sends players to the site, with every finished run turned into something worth posting. Playing it is the pitch, because the game teaches the same email craft the platform sells."
+        },
+        {
+          heading: "One email's journey",
+          body: "The run follows a single email, and each level is a stage every real email goes through.",
+          bullets: [
+            "SMTP: the Mailroom, where mail servers hand the email along and Subscribers quiz you on sending practice",
+            "Authentication: the Gates, where a bouncer, an inspector and a notary check SPF, DKIM and DMARC",
+            "The Spam Filter: a boss fight, entered with the sender reputation you earned on the way",
+            "The Inbox: win the open in a crowd of other emails, with your logo and rich previews",
+            "The Click: The Scroll, a platformer down a reader's feed as it scrolls away"
+          ],
+          media: [
+            { type: "video", src: "/media/bolt/gates.mp4", poster: "/media/bolt/gates.jpg", width: 1280, height: 720, alt: "Bolt runs up to the Bouncer at the authentication gates and is asked what SPF caps DNS lookups at; the correct answer, 10, is chosen and explained", caption: "The Gates: answer the Bouncer's SPF question to get through." }
+          ]
+        },
+        {
+          heading: "The Spam Filter and The Scroll",
+          body: "Reputation is the thread through the run. Every Subscriber you win over and every gate you clear raises it, and it is what the Spam Filter's meter starts at. The last level makes Kinetic's argument as a mechanic: static emails ride the scrolling feed and carry you off the top, while interactive blocks (a hotspot, a flip card, a carousel, an accordion) stop it. It opens with a quick poll, and your answer changes the feed that follows.",
+          media: [
+            { type: "video", src: "/media/bolt/spam.mp4", poster: "/media/bolt/spam.jpg", width: 1280, height: 720, alt: "The Spam Filter boss, a green many-eyed blob inside a shield, in an arena ringed with miracle-pill jars, as Bolt and his followers dodge pink blocks and fire back", caption: "The Spam Filter." },
+            { type: "video", src: "/media/bolt/scroll.mp4", poster: "/media/bolt/scroll.jpg", width: 1280, height: 720, alt: "The Scroll: Bolt answers a poll by stepping on a tile, then runs and jumps down a feed of giant posts as it scrolls away", caption: "The Scroll: a poll, then a run down the reader's feed." }
+          ]
+        },
+        {
+          heading: "The loop back to Kinetic",
+          bullets: [
+            "Post your score with your initials and see the top 10 and your own rank",
+            "Share on LinkedIn: every posted run gets its own link with a generated preview card and a Play BOLT button",
+            "Tick one box to sign up: a six-digit code arrives by email, and claiming it opens a Kinetic.email account with free credits already on it",
+            "Three cards along the way name real companies where the game teaches what they do, such as sending services after the SMTP level"
+          ],
+          footer: "The results screen ends on one line: make emails that stop the scroll.",
+          media: [
+            { type: "image", src: "/media/bolt/results-post.jpg", width: 984, height: 1720, alt: "Bolt's results screen after a finished run: a score of 17,426, a Post your score panel asking for initials with a ticked box offering 30 free Kinetic.email credits, and the Top 10 leaderboard below it", caption: "The end of every run: post your score, and one ticked box turns a player into a Kinetic.email sign-up." },
+            { type: "image", src: "/media/bolt/results-board.jpg", width: 984, height: 1430, alt: "The results screen after posting: You're on the board, number 1 of 3, the generated share card, a Share on LinkedIn button, and the Top 10 with the player's own row highlighted", caption: "Once posted: your rank, your share card, one button to LinkedIn, and your row lit on the board." }
+          ]
+        },
+        {
+          heading: "The share card",
+          body: "Every posted score gets its own link, and that link carries its own preview image, drawn on the server the moment LinkedIn asks for it: your initials, your score, your rank, Bolt himself, and a dare. It is sized for LinkedIn's feed and styled like the game's title screen, so a score in someone's feed reads as an invitation to beat it. Anyone who follows the link lands on a page with a Play BOLT button.",
+          media: [
+            { type: "image", src: "/media/bolt/share-card.jpg", width: 1200, height: 627, alt: "Bolt share card: SEAN scored 16,139, rank number 1 of 3, Can you beat it?, bolt.kinetic.email, with Bolt the lightning-bolt mascot on the right", caption: "The card LinkedIn shows for a shared score. This is the current top of the board." }
+          ]
+        },
+        {
+          heading: "Built for the feed it is shared in",
+          body: "Most people will meet Bolt as a link in a LinkedIn post, on a phone. So the phone is first-class: portrait and landscape, a move stick under the left thumb, drag to look on the right, and a hold-to-fire button, tested in LinkedIn's in-app browser. There is no game over. Mistakes cost points and time, never the run, so everyone reaches the end and the pitch."
+        },
+        {
+          heading: "How it's built",
+          body: "Vite, React 19 and TypeScript, with React Three Fiber on three.js. The music is my own.",
+          bullets: [
+            "No physics engine: collision is boxes on a floor plan, with a height hook for the platform level",
+            "Characters are Meshy models, compressed and re-baked low-poly for phones. The Spam Filter went from 17.8 MB to 1.2 MB",
+            "All text lives in content files and every tuning number in one config, so the game can be rebalanced without touching logic",
+            "A scripted bot plays a full run in a headless browser, title screen to results, and reports pass or fail at each step",
+            "Scores, the leaderboard and account claims run on Kinetic.email's own backend"
+          ]
+        }
+      ],
+      plannedFeatures: [
+        "Monthly leaderboards, with rewards for the top players each month"
+      ],
+      callToAction: {
+        primary: {
+          label: "Play Bolt",
+          url: "https://bolt.kinetic.email/"
+        },
+        secondary: {
+          label: "Work with me",
+          url: "/#work-with-me"
+        }
+      }
+    }
+  },
+  {
     title: "Money Never Sleeps",
     slug: "money-never-sleeps",
     description: "A fantasy sports platform for groups who take it seriously: an NBA and WNBA dynasty on real contracts, NFL pick'em, fantasy golf, and March Madness, all in one app with one login. Every player carries his actual NBA deal, with a real salary cap and aprons that cost you. Bump, an AI general manager you talk to out loud, sets lineups, works the wire, and runs the trade math. The native iPhone app is in beta, with Android close behind.",
@@ -1086,7 +1188,53 @@ export const projects: Project[] = [
     ariaLabel: "Amber Mode modal",
     triggerAmberModal: true,
     status: "Prod",
-    techStack: ["React", "Next.js", "TypeScript", "Tailwind CSS"]
+    techStack: ["React", "Next.js", "TypeScript", "Tailwind CSS"],
+    // Media: the site itself in amber (public/media/deck/amber.jpg) and the
+    // three spectrum readings in public/Accessibility
+    modalContent: {
+      heroMedia: {
+        type: "image",
+        src: "/media/deck/amber.jpg",
+        width: 1100,
+        height: 687,
+        alt: "The seanmun.com home page in Amber Mode: warm amber background, dark brown text and orange accents in place of white and blue"
+      },
+      overview: "A warm screen theme for the hours before bed. Amber Mode replaces the whites and blues of a normal page with amber tones, and it is built into this site: open the settings menu in the corner and switch it on.",
+      detailSections: [
+        {
+          heading: "The idea",
+          body: "Blue light, especially in the 450–490nm range, suppresses melatonin more than other wavelengths, so a bright white page late at night works against sleep. The usual fix is a night filter laid over a page that was designed for daylight. Amber Mode is a theme in its own right: every background, text colour and accent was chosen for the warm palette, so the page stays readable instead of looking like it sits behind orange glass. It was inspired by the Daylight Computer."
+        },
+        {
+          heading: "Measured, not guessed",
+          body: "I pointed a light spectrum analyzer at the screen in each of the site's three modes and recorded what actually came out. Each chart is scaled to its own tallest peak. In light and dark mode that peak is blue, standing well above everything else. In Amber Mode the balance flips: yellow becomes the tallest, and blue falls to roughly 60% of it. Blue is reduced, not removed.",
+          media: [
+            { type: "image", src: "/Accessibility/Light.jpg", width: 1063, height: 556, alt: "Spectrum analyzer reading of the screen in light mode: the tallest peak is blue, near 460nm, with green through red at about 65% of it", caption: "Light mode: blue is the tallest peak." },
+            { type: "image", src: "/Accessibility/Dark.jpg", width: 1070, height: 552, alt: "Spectrum analyzer reading of the screen in dark mode: the same shape as light mode, with blue the tallest peak", caption: "Dark mode: the same shape, blue still on top." },
+            { type: "image", src: "/Accessibility/Amber.jpg", width: 1087, height: 584, alt: "Spectrum analyzer reading of the screen in Amber Mode: the tallest peak is now yellow, near 620nm, and the blue peak is about 60% of it", caption: "Amber Mode: yellow on top, blue down to about 60% of it." }
+          ]
+        },
+        {
+          heading: "When to use it",
+          bullets: [
+            "One to two hours before bed",
+            "Working in a dark or low-light room",
+            "Long reading sessions",
+            "When a screen is giving you eye fatigue or headaches"
+          ]
+        },
+        {
+          heading: "How it's built",
+          body: "The theme is one attribute on the page. Switching it swaps a set of CSS variables, so every component picks up the amber palette without knowing which theme it is in. The choice is saved in the browser and is there on the next visit. It sits in the accessibility menu beside light and dark mode, text size and line spacing."
+        }
+      ],
+      callToAction: {
+        secondary: {
+          label: "Work with me",
+          url: "/#work-with-me"
+        }
+      }
+    }
   },
   {
     title: "OrdinalFrame",
@@ -1097,37 +1245,60 @@ export const projects: Project[] = [
     ariaLabel: "View Ordinal Frame project details",
     isLive: false, // Not publicly launched yet - show modal
     status: "MVP",
-    techStack: ["Python", "React", "Raspberry Pi", "JavaScript"],
+    techStack: ["Python", "Flask", "JavaScript", "Raspberry Pi"],
     repos: ["ordinalframe"],
     showGitStats: false,
+    // Photos are web-sized copies (public/media/ordinalframe) of the
+    // originals in public/projects, which are 2-5 MB each
     modalContent: {
-      images: [
+      heroMedia: {
+        type: "image",
+        src: "/media/ordinalframe/display.jpg",
+        width: 1600,
+        height: 1200,
+        alt: "The OrdinalFrame touchscreen in a dark room showing an inscription full screen: a glowing blue cat with X eyes, with progress dots along the bottom"
+      },
+      overview: "A Raspberry Pi and a touchscreen turned into an always-on frame for Bitcoin Ordinals. Give it a Bitcoin address, pick the inscriptions you want on the wall, and it cycles through them full screen.",
+      detailSections: [
         {
-          src: "/projects/ordinalframe-display.jpg",
-          alt: "OrdinalFrame displaying Bitcoin Ordinals",
-          caption: "OrdinalFrame in action, showcasing Bitcoin Ordinals"
+          heading: "The idea",
+          body: "An Ordinal is art inscribed on Bitcoin itself, and the usual way to look at one is a browser tab on a marketplace. I wanted mine on the wall. OrdinalFrame is a small web app that runs on a Raspberry Pi 5 behind a 10.1-inch touchscreen and does one thing: show the inscriptions an address holds, one at a time, with nothing else on screen."
         },
         {
-          src: "/projects/ordinalframe-setup.jpg",
-          alt: "OrdinalFrame hardware setup",
-          caption: "The complete hardware setup with Raspberry Pi"
+          heading: "Set it up with an address",
+          body: "Setup asks for a public Bitcoin address: legacy, SegWit or Taproot. There is no wallet connection and no keys. The frame looks up every inscription at that address through the Hiro Ordinals API and lays them out in a grid, where you tick the ones to display or use the shortcuts for all, none, or only the rare sats.",
+          media: [
+            { type: "image", src: "/media/ordinalframe/setup.jpg", width: 1600, height: 1200, alt: "The Ordinal Frame Setup screen running on the touchscreen: a field for a Bitcoin wallet address, a Fetch My Ordinals button, and a short list of what happens next", caption: "Setup, running on the frame itself." }
+          ]
         },
         {
-          src: "/projects/ordinalframe-back.jpg",
-          alt: "OrdinalFrame back panel",
-          caption: "Custom frame housing and back panel design"
+          heading: "On the wall",
+          bullets: [
+            "The frame moves to the next inscription every 30 seconds. Tap to skip ahead, and the timer starts over",
+            "Press and hold for the inscription's details, which hide again after five seconds",
+            "Some inscriptions are not pictures but small web pages. Those run live inside the frame instead of being shown as a screenshot",
+            "The cursor is hidden and text selection is off, so it reads as a frame and not a browser"
+          ]
+        },
+        {
+          heading: "The hardware",
+          body: "A Raspberry Pi 5 drives a Waveshare 10.1-inch capacitive touchscreen at 1280×800. HDMI carries the picture and USB carries touch, and the Pi rides on the back of the panel.",
+          media: [
+            { type: "image", src: "/media/ordinalframe/back.jpg", width: 1600, height: 1200, alt: "The back of the display: a Raspberry Pi 5 in an open black case beside the blue Waveshare driver board, joined by an HDMI cable and a white USB cable", caption: "Pi 5 and the Waveshare driver board on the back of the panel." },
+            { type: "image", src: "/media/ordinalframe/pi.jpg", width: 1600, height: 1200, alt: "The same hardware from above on a wooden desk in warm light, showing the Raspberry Pi 5 board, the Waveshare board and the cabling", caption: "HDMI for the picture, USB for touch." }
+          ]
+        },
+        {
+          heading: "How it's built",
+          body: "A Flask server in Python with plain HTML, CSS and JavaScript on the screen. There is no database: the collection and your selection are two JSON files.",
+          bullets: [
+            "Inscription content passes through the Pi, which rewrites the response headers so web-page inscriptions are allowed to run inside the frame",
+            "Calls to the Ordinals API retry with exponential backoff, and results are cached for an hour",
+            "Images and web-page inscriptions take separate rendering paths, with a fallback when one fails to load"
+          ]
         }
       ],
-      overview: "OrdinalFrame transforms a Raspberry Pi into a dynamic digital art frame that showcases Bitcoin Ordinals - unique digital artifacts inscribed directly onto the Bitcoin blockchain. This project bridges the gap between blockchain technology and physical art display.",
-      keyFeatures: [
-        "Automatic rotation through Bitcoin Ordinal collections",
-        "Raspberry Pi-powered with high-resolution display",
-        "Real-time fetching of Ordinals from the Bitcoin blockchain",
-        "Support for various Ordinal formats (images, text, inscriptions)",
-        "Remote configuration and collection management",
-        "Energy-efficient operation for continuous display"
-      ],
-      technicalDetails: "Built on Raspberry Pi hardware with Python scripts for blockchain integration. Uses Bitcoin blockchain and Ordinals indexers APIs with a custom rendering engine for various media types. Features local caching with automatic updates for optimal performance.",
+      technicalDetails: "Python and Flask on a Raspberry Pi 5, a vanilla JavaScript front end, the Hiro Ordinals API for inscription data, and flat JSON files for state.",
       plannedFeatures: [
         "Bitcoin message signature verification to authenticate ownership of displayed Ordinals",
         "Multi-wallet support to display Ordinals from multiple Bitcoin wallets",
@@ -1167,8 +1338,69 @@ export const projects: Project[] = [
     link: "https://www.rumbleraffle.com/",
     ariaLabel: "View Rumble Raffle website",
     status: "Prod",
-    techStack: ["React", "Typescript", "Next.js", "Express.js", "PostgreSQL", "Node.js", "Vercel"],
+    techStack: ["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "Resend", "Tailwind CSS", "Vercel"],
     repos: ["RumbleRaffle"],
+    // Media lives in public/media/rumbleraffle: crops of the public landing
+    // page. Still wanted: the draw, the live tracker and a finished league,
+    // which all sit behind a login.
+    modalContent: {
+      heroMedia: {
+        type: "image",
+        src: "/media/rumbleraffle/home.jpg",
+        width: 1600,
+        height: 644,
+        alt: "The Rumble Raffle home page: a gold slab-serif wordmark over a purple wrestling ring, with the line Create wrestling raffle leagues with friends and a Get Started button"
+      },
+      overview: "A free web app for running a Royal Rumble pool with friends. Everyone is dealt some of the 30 entry numbers at random, and whoever holds the number of the wrestler who wins the Rumble wins the pool.",
+      detailSections: [
+        {
+          heading: "The idea",
+          body: "The Royal Rumble pool is a watch-party tradition. Thirty wrestlers enter one at a time and nobody knows who comes out at which number, so you draw numbers from a hat and hope. The hat works until someone has to remember who holds what, who has already been thrown out, and who still owes the pot. RumbleRaffle is the hat, the whiteboard and the scorekeeper in one place, on everyone's phone."
+        },
+        {
+          heading: "Set up a league",
+          body: "Name the league, pick the event (the men's Rumble, the women's, or both with the pot split 50/50), and set an optional buy-in per entry. A league can be public and listed, public but unlisted, or invite-only. Friends join from a share link or a six-character code that leaves out the look-alike characters, so nobody is squinting at an O and a zero.",
+          media: [
+            { type: "image", src: "/media/rumbleraffle/how.jpg", width: 1600, height: 522, alt: "The How It Works section of the site in three numbered steps: Create League, Share and Draw, Track Live", caption: "Create the league, share and draw, track it live." }
+          ]
+        },
+        {
+          heading: "The draw",
+          body: "The league's creator runs the draw once. The server shuffles the numbers 1 to 30 and deals them out evenly, and any left over go to randomly chosen players. A league holds up to 30 people, and one person can hold more than one entry."
+        },
+        {
+          heading: "Fight night",
+          body: "There are three ways to follow the match:",
+          bullets: [
+            "Manual: the league's manager enters each wrestler as they come out and marks each elimination",
+            "Pre-filled: for past Rumbles, the entrants are already loaded",
+            "Live Sync: I track the match once and every league follows along, with each page checking for updates every three seconds. It shipped on January 31, 2026, the day of that year's Rumble"
+          ],
+          footer: "Each player can switch between the full grid, every entry, or only their own picks."
+        },
+        {
+          heading: "The finish",
+          body: "When one wrestler is left, the site names the winner, works out everyone's placement from the order of eliminations, and emails the results to players who asked for them. The prize pool on screen is the buy-in times the number of entries. RumbleRaffle never touches the money: the manager marks who has paid."
+        },
+        {
+          heading: "How it's built",
+          body: "Next.js with the App Router, React 19 and TypeScript. Supabase provides Postgres and sign-in by Google, email and password, or a magic link, and every table is protected by row-level security. Resend sends the email, and it runs on Vercel."
+        }
+      ],
+      plannedFeatures: [
+        "Points-based scoring, as an alternative to winner takes all"
+      ],
+      callToAction: {
+        primary: {
+          label: "Visit RumbleRaffle",
+          url: "https://www.rumbleraffle.com/"
+        },
+        secondary: {
+          label: "Work with me",
+          url: "/#work-with-me"
+        }
+      }
+    },
   },
   {
     title: "DraftDayTrades.com",
@@ -1180,6 +1412,67 @@ export const projects: Project[] = [
     status: "Prod",
     techStack: ["React", "Next.js", "TypeScript", "Firebase", "Tailwind CSS", "Vercel"],
     repos: ["draft"],
+    // Media lives in public/media/draftdaytrades: crops of the public pages.
+    // Still wanted: the pick sheet and a league leaderboard, which sit
+    // behind a login.
+    modalContent: {
+      heroMedia: {
+        type: "image",
+        src: "/media/draftdaytrades/rankings.jpg",
+        width: 1600,
+        height: 956,
+        alt: "The NFL Mock Drafts 2026 page: twelve expert mock drafts ranked by accuracy, each with correct picks out of 32, points out of 528 and a tier badge, with Claude Opus 4.7 ranked sixth among the human analysts"
+      },
+      overview: "A free web app for running prediction pools on pro sports drafts. Friends form a private league, each predicts who goes at every pick, and ranks those picks by how sure they are. A public side grades the experts' mock drafts against what actually happened.",
+      detailSections: [
+        {
+          heading: "The idea",
+          body: "Everyone has a mock draft in their head on draft night, and nobody is ever held to it. Draft Day Trades makes you commit. You pick a player for every slot, then spend confidence points on the picks you would bet on. Being right about the pick everybody saw coming is worth less than being right about the one you put your points behind.",
+          media: [
+            { type: "image", src: "/media/draftdaytrades/how.jpg", width: 1600, height: 372, alt: "The site's How It Works section in three cards: Predict Draft Picks, Assign Confidence Points, Compete with Friends", caption: "Predict, weigh your picks, compete." }
+          ]
+        },
+        {
+          heading: "Making picks",
+          bullets: [
+            "Create a league by choosing the sport, the draft year and how many picks to predict. A six-character invite code brings in everyone else",
+            "Pick a player for each slot, then give each pick a confidence value from 1 up to the number of picks. Every value can be used once, so moving your top value onto a new pick takes it off the old one",
+            "A Chalk button fills the values in draft order, and you can start from any expert's mock draft instead of a blank sheet",
+            "Predictions lock when the draft goes live"
+          ]
+        },
+        {
+          heading: "Draft night",
+          body: "As each real pick is entered, the leaderboard scores it. The right player at the exact slot earns that pick's confidence value, and anything else earns nothing. The board also shows how many points each player can still win, so you know who is out of it before the first round ends. When the draft is marked complete, the top three are shown along with how they want to be paid."
+        },
+        {
+          heading: "Grading the experts",
+          body: "Every published mock draft I import is scored with the same system and ranked, with a tier badge that runs from Very Poor to God Mode. Each expert gets a page showing every pick against the real result. For the 2026 NFL draft that meant twelve mocks, and one of them was not from a person: a first-round mock by Claude Opus 4.7 finished sixth.",
+          media: [
+            { type: "image", src: "/media/draftdaytrades/picks.jpg", width: 1600, height: 830, alt: "A pick-by-pick table from one expert's NBA mock draft: predicted player beside the actual pick for slots 4 to 16, each row marked Correct in green or Wrong in red with the points earned", caption: "One expert's mock, pick by pick, against the real draft." }
+          ]
+        },
+        {
+          heading: "How it's built",
+          body: "Next.js with the App Router, React 19, TypeScript and Tailwind, on Firebase for the database and sign-in (Google or an emailed link), hosted on Vercel. Mock drafts come in as CSV files, and the importer matches player names loosely: it ignores suffixes like Jr. and III and falls back to the last name, so a mock still lines up when sources spell a name differently."
+        }
+      ],
+      plannedFeatures: [
+        "Email notifications",
+        "Head-to-head comparison of experts",
+        "A mock draft simulator"
+      ],
+      callToAction: {
+        primary: {
+          label: "Visit Draft Day Trades",
+          url: "https://draftdaytrades.com/"
+        },
+        secondary: {
+          label: "Work with me",
+          url: "/#work-with-me"
+        }
+      }
+    },
   }
 ];
 

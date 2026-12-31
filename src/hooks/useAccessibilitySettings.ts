@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { ThemeName } from '@/config/themes';
 
 interface AccessibilitySettings {
@@ -16,6 +16,10 @@ const defaultSettings: AccessibilitySettings = {
 export function useAccessibilitySettings() {
   const [settings, setSettings] = useState<AccessibilitySettings>(defaultSettings);
   const [isInitialized, setIsInitialized] = useState(false);
+  // True once the visitor has picked a setting themselves (now or on an
+  // earlier visit). Until then the theme follows the system and nothing is
+  // saved, so it keeps following the system on later visits too.
+  const chosen = useRef(false);
 
   useEffect(() => {
     // First, check if there are stored settings
@@ -23,6 +27,7 @@ export function useAccessibilitySettings() {
 
     if (stored) {
       // If user has previously set preferences, use those
+      chosen.current = true;
       setSettings(JSON.parse(stored));
     } else {
       // If no stored preferences, check system preference for dark mode
@@ -53,7 +58,7 @@ export function useAccessibilitySettings() {
   useEffect(() => {
     if (isInitialized) {
       // Only store settings when they're explicitly changed by the user
-      if (settings !== defaultSettings) {
+      if (chosen.current) {
         localStorage.setItem('accessibilitySettings', JSON.stringify(settings));
       }
       
@@ -75,5 +80,11 @@ export function useAccessibilitySettings() {
     }
   }, [settings, isInitialized]);
 
-  return { settings, setSettings, isInitialized };
+  // What callers get as setSettings: the same setter, marked as the visitor's own choice
+  const chooseSettings = useCallback<typeof setSettings>((value) => {
+    chosen.current = true;
+    setSettings(value);
+  }, []);
+
+  return { settings, setSettings: chooseSettings, isInitialized };
 }

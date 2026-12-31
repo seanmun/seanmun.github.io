@@ -19,7 +19,8 @@ interface DeckMeta {
 }
 
 const meta: Record<string, DeckMeta> = {
-  'kinetic-email': { suit: 'ai', tag: 'PLATFORM · EMAIL', line: 'Describe an email in plain English. Get two production builds back.', mode: 'screen', art: '/media/kinetic/sizzle-poster.jpg' },
+  'kinetic-email': { suit: 'ai', tag: 'PLATFORM · EMAIL', line: 'Describe an email in plain English. Get two production builds back.', mode: 'full', art: '/media/deck/kinetic-scope.jpg' },
+  'bolt': { suit: 'world', tag: 'GAME · MARKETING', line: 'A 3D game that carries one email from Deploy to the click, and sells Kinetic on the way.', mode: 'screen', art: '/media/bolt/title.jpg' },
   'money-never-sleeps': { suit: 'sport', tag: 'FANTASY · DYNASTY', line: 'Fantasy sports on real contracts, for groups who take it seriously.', mode: 'screen', art: '/media/mns/front-office.jpg' },
   'outlooksucks': { suit: 'ai', tag: 'BUILDER · EMAIL', line: "An email builder for the one inbox that still renders like it's 2007.", mode: 'screen', art: '/media/outlooksucks/hero.jpg' },
   'buddy-cup': { suit: 'sport', tag: 'GOLF · MATCH PLAY', line: 'Ryder-Cup-style match play for the buddy golf trip.', mode: 'screen', art: '/media/buddycup/arcade-matchup.jpg' },
@@ -29,7 +30,7 @@ const meta: Record<string, DeckMeta> = {
   'to-posterity': { suit: 'ai', tag: 'VOICE · LEGACY', line: 'Answer out loud. It becomes a letter, then a film in your own voice.', mode: 'screen', art: '/media/posterity/home.jpg' },
   'rocket-pool-tour': { suit: 'sport', tag: 'LEAGUE · CRM', line: 'The full stack for a new pro billiards league.', mode: 'screen', art: '/media/rocket/home.jpg' },
   'amber-mode': { suit: 'lab', tag: 'THEME · SLEEP', line: 'A warm screen theme that cuts blue light in the evening.', mode: 'screen', art: '/media/deck/amber.jpg' },
-  'ordinalframe': { suit: 'lab', tag: 'HARDWARE · BITCOIN', line: 'A Raspberry Pi turned into a living frame for Bitcoin Ordinals.', mode: 'full', art: '/projects/ordinalframe-display.jpg' },
+  'ordinalframe': { suit: 'lab', tag: 'HARDWARE · BITCOIN', line: 'A Raspberry Pi turned into a living frame for Bitcoin Ordinals.', mode: 'full', art: '/media/ordinalframe/display.jpg' },
   'rumbleraffle': { suit: 'sport', tag: 'WRESTLING · POOLS', line: 'Royal Rumble pools with random entrant numbers and live eliminations.', mode: 'screen', art: '/media/deck/rumble.jpg' },
   'draftdaytrades': { suit: 'sport', tag: 'DRAFTS · POOLS', line: 'Confidence-point prediction pools for every major draft.', mode: 'screen', art: '/media/deck/ddt.jpg' },
 };
@@ -58,7 +59,7 @@ export const deck: DeckCard[] = [
     return { ...m, key: project.slug, no: pad(i + 1), title: project.title, kind: 'project', status: project.status, project };
   }),
   {
-    key: 'museum', no: 'M', title: 'The Museum', kind: 'museum', status: 'Prod', suit: 'special',
+    key: 'museum', no: 'M', title: 'The Museum', kind: 'museum', status: 'Prod', suit: 'world',
     tag: '3D WALK-THROUGH', line: 'The same work, hung in a museum you can walk around.', mode: 'full', art: '/media/museum/door.jpg',
     blurb: 'A 3D museum of the work. Walk in, look around, and find the projects on the walls.',
     cta: { label: 'Walk in', url: '/museum' },
@@ -86,4 +87,4 @@ export const suits: { id: Suit | 'all'; label: string }[] = [
 ];
 
 export const suitCount = (id: Suit | 'all') =>
-  id === 'all' ? projectCount : deck.filter((c) => c.kind === 'project' && c.suit === id).length;
+  id === 'all' ? projectCount : deck.filter((c) => c.suit === id).length;
