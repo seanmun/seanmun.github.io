@@ -424,6 +424,38 @@ export default function DeckPage({ stats, year }: { stats: MeStat[]; year?: Cont
     return () => window.removeEventListener('keydown', onKey);
   }, [openIndex]);
 
+  // The browser's Back button (and the back swipe on a phone) puts an open
+  // card back on the table instead of leaving the site. Opening a card adds
+  // one history entry; drawing the next card reuses it; closing the card any
+  // other way removes it again.
+  const isOpen = openIndex !== null;
+  const held = useRef(false); // true while our history entry is on the stack
+  useEffect(() => {
+    if (isOpen && !held.current) {
+      window.history.pushState(null, '', window.location.href);
+      held.current = true;
+    } else if (!isOpen && held.current) {
+      held.current = false;
+      window.history.back();
+    }
+  }, [isOpen]);
+  useEffect(() => {
+    const onPop = () => {
+      if (!held.current) return;
+      held.current = false;
+      // The engine refuses to close mid-animation, so keep asking until it does
+      let tries = 0;
+      const shut = async () => {
+        const e = engine.current;
+        if (!e || (await e.close()) || ++tries > 20) return;
+        if (document.querySelector(`.${styles.open}`)) window.setTimeout(shut, 120);
+      };
+      shut();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const pickSuit = useCallback((id: Suit | 'all') => {
     if (engine.current?.setFilter(id)) setFilter(id);
   }, []);
