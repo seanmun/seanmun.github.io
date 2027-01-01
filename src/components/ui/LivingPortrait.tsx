@@ -20,8 +20,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 // The bust is taller than the frame callers were written for, so `frame` scales their framing
 // `exposure` dims the studio light: the colour bust washes out at full strength
-const MODEL = { url: '/models/portrait-b.glb', frame: 1.6, focus: 0, exposure: 0.62 };
+export const PORTRAIT_MODEL = { url: '/models/portrait-b.glb', frame: 1.6, focus: 0, exposure: 0.62 };
 // For comparing: ?portrait=a (black and white, glasses) or ?portrait=old (the 2026 original)
+const MODEL = PORTRAIT_MODEL;
 const TRIALS: Record<string, typeof MODEL> = {
   a: { url: '/models/portrait-a.glb', frame: 1.6, focus: 0, exposure: 1 },
   old: { url: '/models/portrait.glb', frame: 1, focus: 0, exposure: 1 },

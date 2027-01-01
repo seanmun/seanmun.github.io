@@ -12,9 +12,13 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, FileText, Github, Linkedin, RotateCcw, ShieldCheck } from 'lucide-react';
-import { LivingPortraitLazy } from '@/components/ui/LivingPortraitLazy';
+import dynamic from 'next/dynamic';
+import { useDeferredMount } from '@/hooks/useDeferredMount';
 import type { PortraitGaze } from '@/components/ui/LivingPortrait';
 import styles from './deck.module.css';
+
+// three.js loads once the page is idle; the flat photo stands in until then
+const CardBust = dynamic(() => import('./CardBust'), { ssr: false });
 
 export interface MeStat { value: string; label: string }
 
@@ -26,6 +30,8 @@ interface MeCardProps {
 
 export function MeCard({ gaze, stats, onModal }: MeCardProps) {
   const card = useRef<HTMLDivElement>(null);
+  const bustSlot = useRef<HTMLDivElement>(null);
+  const bustOn = useDeferredMount(bustSlot);
   const [flipped, setFlipped] = useState(false);
   // Wide screens show the card full size in the hero. On phones it is small
   // until tapped, then `big` holds it up in the middle of the screen
@@ -142,6 +148,8 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
   return (
     <>
     {!roomy && <div className={styles.meShade} data-on={big ? '1' : '0'} onClick={putDown} aria-hidden="true" />}
+    {/* The rest of the deck stays on the table; card 00 is the one on top */}
+    <div className={styles.meStack} aria-hidden="true"><i /><i /><i /><i /><i /></div>
     <div className={styles.me} ref={card} data-big={big ? '1' : '0'}>
       <div className={styles.meTilt}>
         <div className={styles.meFlip} data-flipped={turned ? '1' : '0'}>
@@ -149,7 +157,6 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
             <div className={styles.meArt}><img src="/profile/sean-2026.jpg" alt="Sean Munley, in glasses and a navy polo" /></div>
             <div className={styles.meFoil} />
             <div className={styles.meGlare} />
-            {<LivingPortraitLazy className={styles.meBust} frameHeight={1.34} focusY={0.02} gaze={gaze} />}
             <div className={styles.meInfo}>
               <span className={styles.meNo}>00</span>
               <span className={styles.meName}>Sean Munley</span>
@@ -189,6 +196,8 @@ export function MeCard({ gaze, stats, onModal }: MeCardProps) {
           </div>
         </div>
       </div>
+      {/* Laid flat over the card; the scene inside follows the card's tilt and flip */}
+      {bustOn ? <CardBust className={styles.meBust} card={card} gaze={gaze} /> : <div ref={bustSlot} className="hidden" aria-hidden="true" />}
       {big && (
         <button type="button" className={styles.meDown} onClick={putDown}>Put the card down</button>
       )}
