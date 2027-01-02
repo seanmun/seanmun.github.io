@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     return [
       // The Deck was trialled here before it became the home page
       { source: '/reskin', destination: '/', permanent: true },
+      { source: '/dashboard/analytics', destination: '/dashboard', permanent: false },
       {
         source: '/projects/fantasy-league-bot',
         destination: '/projects/agent-army',

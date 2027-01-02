@@ -1,12 +1,12 @@
 // File: src/components/DashboardTabs.tsx
-// Purpose: The parts of the private dashboard, as tabs: Independence (the
-// daily one, so it opens first), Job search and Analytics.
+// Purpose: The parts of the private dashboard, as tabs: Analytics (it opens
+// first), Independence and Job search.
 import Link from 'next/link';
 
 const TABS = [
-  { id: 'independence', label: 'Independence', href: '/dashboard' },
+  { id: 'analytics', label: 'Analytics', href: '/dashboard' },
+  { id: 'independence', label: 'Independence', href: '/dashboard/independence' },
   { id: 'jobs', label: 'Job search', href: '/dashboard/jobs' },
-  { id: 'analytics', label: 'Analytics', href: '/dashboard/analytics' },
 ] as const;
 
 export default function DashboardTabs({ active }: { active: (typeof TABS)[number]['id'] }) {
